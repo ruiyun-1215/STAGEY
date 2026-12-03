@@ -15,6 +15,7 @@ enum InteractionMode {
 
 export interface InteractionDependencies {
   canvas: HTMLCanvasElement;
+  scopedKeyboard?: boolean;
   camera: THREE.PerspectiveCamera;
   cameraController: CameraController;
   water: Water;
@@ -67,8 +68,10 @@ export class InteractionController {
     canvas.addEventListener('pointercancel', this.onPointerEnd);
     canvas.addEventListener('lostpointercapture', this.onLostPointerCapture);
     canvas.addEventListener('wheel', this.onWheel, { passive: false });
-    window.addEventListener('keydown', this.onKeyDown, { capture: true });
-    window.addEventListener('keyup', this.onKeyUp, { capture: true });
+    const keyboard: HTMLElement | Window = this.dependencies.scopedKeyboard ? canvas : window;
+    keyboard.addEventListener('keydown', this.onKeyDown as EventListener, true);
+    keyboard.addEventListener('keyup', this.onKeyUp as EventListener, true);
+    canvas.addEventListener('blur', this.onBlur);
   }
 
   /**
@@ -217,6 +220,7 @@ export class InteractionController {
     if (event.pointerType === 'touch' && this.touchPointers.size >= 2) return;
 
     event.preventDefault();
+    if (this.dependencies.scopedKeyboard) this.dependencies.canvas.focus({ preventScroll: true });
     this.dependencies.canvas.setPointerCapture(event.pointerId);
 
     if (event.pointerType === 'touch') {
@@ -341,6 +345,7 @@ export class InteractionController {
       else renderer.updateCaustics(water);
     } else if (event.code === 'Space' && !event.repeat) {
       // Space: play/pause simulation
+      if (this.dependencies.scopedKeyboard) event.preventDefault();
       controls.togglePaused();
     } else if (event.code === 'KeyG' && !event.repeat) {
       // G: toggle gravity/physics simulation
@@ -359,5 +364,23 @@ export class InteractionController {
     if (!this.settingLightDirection && !this.dependencies.controls.lightFollowsCamera) return false;
     this.dependencies.cameraController.getLightDirection(this.dependencies.renderer.lightDir);
     return true;
+  }
+  private onBlur = () => { this.settingLightDirection = false; };
+
+  disconnect() {
+    const { canvas, scopedKeyboard } = this.dependencies;
+    canvas.removeEventListener('pointerdown', this.onPointerDown);
+    canvas.removeEventListener('pointermove', this.onPointerMove);
+    canvas.removeEventListener('pointerup', this.onPointerEnd);
+    canvas.removeEventListener('pointercancel', this.onPointerEnd);
+    canvas.removeEventListener('lostpointercapture', this.onLostPointerCapture);
+    canvas.removeEventListener('wheel', this.onWheel);
+    canvas.removeEventListener('blur', this.onBlur);
+    const keyboard: HTMLElement | Window = scopedKeyboard ? canvas : window;
+    keyboard.removeEventListener('keydown', this.onKeyDown as EventListener, true);
+    keyboard.removeEventListener('keyup', this.onKeyUp as EventListener, true);
+    this.stopDrag();
+    this.touchPointers.clear();
+    this.activePointerId = null;
   }
 }

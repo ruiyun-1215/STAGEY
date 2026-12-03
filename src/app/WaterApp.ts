@@ -28,6 +28,12 @@ export class WaterApp {
   private controls!: SimulationControls;
   private interaction!: InteractionController;
   private previousTime = performance.now();
+  private disposed = false;
+  private frame = 0;
+  private observer?: ResizeObserver;
+  private assets?: Awaited<ReturnType<typeof loadSceneAssets>>;
+  private readonly events = new AbortController();
+  constructor(private readonly host?: HTMLElement, private readonly onError?: (error: unknown) => void) {}
 
   /**
    * Initializes the application.
@@ -35,17 +41,25 @@ export class WaterApp {
    * configures GUI controls, sets up event listeners, and starts the render animation loop.
    */
   async init() {
-    const container = document.getElementById('app')!;
+    const container = this.host ?? document.getElementById('app')!;
     const loading = document.getElementById('loading')!;
 
     // Establish WebGL Context
     this.webglRenderer = new THREE.WebGLRenderer({ antialias: true });
-    this.webglRenderer.setPixelRatio(window.devicePixelRatio);
+    this.webglRenderer.setPixelRatio(this.host ? Math.min(window.devicePixelRatio, 2) : window.devicePixelRatio);
     this.webglRenderer.setClearColor(0x000000);
     container.appendChild(this.webglRenderer.domElement);
+    if (this.host) {
+      this.webglRenderer.domElement.tabIndex = 0;
+      this.webglRenderer.domElement.setAttribute('aria-label', '互動式泳池');
+      this.webglRenderer.domElement.addEventListener('webglcontextlost', this.contextLost, { signal: this.events.signal });
+    }
 
     // Load repeating tiles and sky cubemaps asynchronously
-    const { tileTexture, cubemap } = await loadSceneAssets();
+    const assets = await loadSceneAssets();
+    if (this.disposed) { assets.tileTexture.dispose(); assets.cubemap.dispose(); return; }
+    this.assets = assets;
+    const { tileTexture, cubemap } = assets;
 
     // Instantiate core water simulation grid
     this.water = new Water(this.webglRenderer);
@@ -61,7 +75,7 @@ export class WaterApp {
     this.renderer.markWaterOpticsHidden();
 
     // Instantiate simulation obstacles (Cube, Sphere, Duck, TorusKnot)
-    this.objects = createSimulationObjects(this.scene, this.renderer.objectRenderResources);
+    this.objects = createSimulationObjects(this.scene, this.renderer.objectRenderResources, !this.host);
     this.renderer.setWaterOptics(this.objects.optics);
 
     // Setup dat.GUI/lil-gui controller callbacks
@@ -178,9 +192,12 @@ export class WaterApp {
       },
     });
 
+    if (this.host) this.controls.hide();
+
     // Connect user mouse/touch controllers for orbiting, zooming, and dragging objects
     this.interaction = new InteractionController({
       canvas: this.webglRenderer.domElement,
+      scopedKeyboard: !!this.host,
       camera: this.camera,
       cameraController: this.cameraController,
       water: this.water,
@@ -193,7 +210,8 @@ export class WaterApp {
 
     // Generate initial drops to create ambient starting waves
     this.seedWater();
-    loading.innerHTML = '';
+    if (loading && !this.host) loading.innerHTML = '';
+    if (!this.host) {
 
     // Setup responsive help panel toggle
     const help = document.getElementById('help')!;
@@ -201,7 +219,7 @@ export class WaterApp {
     helpToggle.addEventListener('click', () => {
       help.classList.toggle('collapsed');
       helpToggle.textContent = help.classList.contains('collapsed') ? 'menu' : 'chevron_right';
-    });
+    }, { signal: this.events.signal });
 
     // Collapse help panel when clicking outside of it (mobile only)
     window.addEventListener('pointerdown', (e) => {
@@ -213,13 +231,18 @@ export class WaterApp {
           helpToggle.textContent = 'menu';
         }
       }
-    });
+    }, { signal: this.events.signal });
 
+    }
     this.resize();
-    window.addEventListener('resize', this.resize);
+    window.addEventListener('resize', this.resize, { signal: this.events.signal });
+    if (this.host) {
+      this.observer = new ResizeObserver(this.resize);
+      this.observer.observe(this.host);
+    }
 
     this.previousTime = performance.now();
-    requestAnimationFrame(this.animate);
+    this.frame = requestAnimationFrame(this.animate);
   }
 
   /**
@@ -245,6 +268,7 @@ export class WaterApp {
    * Advances simulation time and draws the updated state on screen.
    */
   private animate = (time: number) => {
+    if (this.disposed) return;
     if (!this.controls.paused) {
       // Advance physics simulation
       this.update((time - this.previousTime) / 1000);
@@ -252,7 +276,7 @@ export class WaterApp {
       this.draw();
     }
     this.previousTime = time;
-    requestAnimationFrame(this.animate);
+    this.frame = requestAnimationFrame(this.animate);
   };
 
   /**
@@ -323,12 +347,13 @@ export class WaterApp {
    * Desktop: canvas and info panel side by side. Mobile: info panel floats on top.
    */
   private resize = () => {
+    if (this.disposed) return;
     const help = document.getElementById('help')!;
     const isMobile = window.matchMedia('(max-width: 600px)').matches;
 
     // Mobile uses full width, desktop subtracts help panel width
-    const width = isMobile ? window.innerWidth : window.innerWidth - help.clientWidth - 20;
-    const height = window.innerHeight;
+    const width = Math.max(1, this.host ? this.host.clientWidth : isMobile ? window.innerWidth : window.innerWidth - help.clientWidth - 20);
+    const height = Math.max(1, this.host ? this.host.clientHeight : window.innerHeight);
 
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
@@ -355,4 +380,39 @@ export class WaterApp {
     this.renderer.updateCaustics(this.water);
     this.draw();
   };
+  private contextLost = (event: Event) => {
+    event.preventDefault();
+    this.dispose();
+    this.onError?.(new Error('WebGL context lost'));
+  };
+
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    cancelAnimationFrame(this.frame);
+    this.observer?.disconnect();
+    this.events.abort();
+    this.interaction?.disconnect();
+    this.controls?.dispose();
+    // Simulation object meshes own their materials and geometries.
+    // Embedded mode deliberately excludes asynchronous duck loading until model integration.
+    this.scene.traverse(object => {
+      if (object instanceof THREE.InstancedMesh) {
+        object.geometry.dispose();
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach(material => material.dispose());
+        object.dispose();
+      }
+    });
+    this.renderer?.dispose();
+    this.water?.dispose();
+    this.assets?.tileTexture.dispose();
+    this.assets?.cubemap.dispose();
+    this.scene.clear();
+    if (this.webglRenderer) {
+      this.webglRenderer.dispose();
+      this.webglRenderer.forceContextLoss();
+      this.webglRenderer.domElement.remove();
+    }
+  }
 }

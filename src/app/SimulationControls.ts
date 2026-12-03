@@ -63,13 +63,14 @@ export class SimulationControls {
   private readonly poolLengthController: Controller;
   private readonly updateLightDirectionController: Controller;
   private physicsAvailable = true;
+  private gui!: GUI;
 
   constructor(
     objectOptions: string[],
     private readonly callbacks: SimulationControlCallbacks
   ) {
     // Instantiate lil-gui container (closed by default)
-    const gui = new GUI({ title: 'Settings' });
+    const gui = this.gui = new GUI({ title: 'Settings' });
     gui.close();
     gui.domElement.style.left = '0';
     gui.domElement.style.right = 'auto';
@@ -358,4 +359,6 @@ export class SimulationControls {
   private updateLightDirectionButton() {
     this.updateLightDirectionController.disable(this.lightFollowsCamera);
   }
+  hide() { this.gui.hide(); }
+  dispose() { this.gui.destroy(); }
 }

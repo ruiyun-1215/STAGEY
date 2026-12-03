@@ -14,11 +14,13 @@ import { TorusKnotObject } from './TorusKnotObject';
  */
 export function createSimulationObjects(
   scene: THREE.Scene,
-  resources: SimulationObjectRenderResources
+  resources: SimulationObjectRenderResources,
+  includeDuck = true
 ) {
-  return new SimulationObjectRegistry(scene)
+  const registry = new SimulationObjectRegistry(scene)
     .register(new SphereObject(resources), true) // Sphere is active by default
     .register(new CubeObject(resources))
-    .register(new TorusKnotObject(resources))
-    .register(new DuckObject(resources));
+    .register(new TorusKnotObject(resources));
+  if (includeDuck) registry.register(new DuckObject(resources));
+  return registry;
 }

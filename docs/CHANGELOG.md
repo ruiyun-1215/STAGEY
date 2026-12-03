@@ -22,3 +22,8 @@
 - React依賴安裝截圖成功，但 feature/react-foundation 從舊基線 f35a700 分出，缺B1及docs。遠端套件commit ea8af64 保留；以最新main另建整合分支，原樣沿用其 package.json、package-lock.json，不重寫歷史。
 - React/HashRouter/GSAP外層、共用頁面、日夜介面狀態、減少動態效果與動畫清理；泳池仍為隔離iframe，原始渲染程式不改。正式日夜泳池與直接Three.js封裝待B3/V0.1。
 - 新版尚未實際建置及瀏覽器驗收；npm install-scripts警告待檢視，不盲目批准。
+
+## 2026-12-04 · V0.0-B2 驗收、B3-S 安全修正及 B3 直接掛載
+- B2 使用者回報全部功能驗收通過，172 modules、2.53s build；PR #3 合併。B3-S 更新 nanoid 3.3.20、postcss 8.5.34、source-map-js 1.3.0、Vite 6.4.6；PR #4 合併 main 4c190e1，使用者截圖確認 npm audit 0。esbuild 指令碼及 bundle 大小警告仍保留。
+- B3 新增 PoolScene，動態載入 WaterApp、直接掛載容器、ResizeObserver、局部鍵盤、清理 RAF/事件/GUI/render targets/materials/geometry/context，並提供載入失敗重試及文字導覽。保留 pool.html 與原作者說明、shader、物理演算法及鎖定檔。首頁暫不載入非同步 Duck，獨立 Demo 保留；正式模型及日夜光源待後續階段。
+- 本次尚未執行 TypeScript/build 或實際 WebGL 測試，不宣稱已驗收；非同步資源及反覆掛載需回歸測試。

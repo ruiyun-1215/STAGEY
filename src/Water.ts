@@ -330,4 +330,9 @@ export class Water {
 
     this.swapTextures();
   }
+  dispose() {
+    this.textureA.dispose(); this.textureB.dispose();
+    this.plane.geometry.dispose();
+    [this.dropMaterial, this.updateMaterial, this.normalMaterial, this.sphereMaterial, this.moveCubeMaterial, this.compoundSphereMaterial].forEach(material => material.dispose());
+  }
 }

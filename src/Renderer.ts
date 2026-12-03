@@ -174,4 +174,7 @@ export class Renderer {
     this.waterSurface.aboveMesh.userData.waterOpticsHidden = true;
     this.waterSurface.belowMesh.userData.waterOpticsHidden = true;
   }
+  dispose() {
+    this.objectTextures.dispose(); this.caustics.dispose(); this.pool.dispose(); this.waterSurface.dispose();
+  }
 }
