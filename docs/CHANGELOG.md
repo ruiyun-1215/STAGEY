@@ -16,3 +16,9 @@
 - 新增暫時的 TypeScript 外層、hash 導覽及六個入口；首頁以 iframe 隔離舊泳池，離開首頁移除 iframe，避免跨頁持續執行舊渲染迴圈。此為過渡整合，並非最終 React 或迷你泳池設計。
 - Vite 雙入口，base 改為相對路徑；待驗證開發與正式 preview 的素材載入。
 - React、GSAP、正式元件及視覺仍待下一子階段；不宣稱已完成。
+
+## 2026-12-04 · V0.0-B1 驗收及 V0.0-B2
+- B1 依使用者回報22項通過；截圖證實126 modules、1.70s build、雙HTML入口及preview泳池；PR #2 已合併 main ed8a695。
+- React依賴安裝截圖成功，但 feature/react-foundation 從舊基線 f35a700 分出，缺B1及docs。遠端套件commit ea8af64 保留；以最新main另建整合分支，原樣沿用其 package.json、package-lock.json，不重寫歷史。
+- React/HashRouter/GSAP外層、共用頁面、日夜介面狀態、減少動態效果與動畫清理；泳池仍為隔離iframe，原始渲染程式不改。正式日夜泳池與直接Three.js封裝待B3/V0.1。
+- 新版尚未實際建置及瀏覽器驗收；npm install-scripts警告待檢視，不盲目批准。
