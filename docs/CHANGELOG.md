@@ -1,0 +1,11 @@
+# STAGEY — Changelog
+## 2026-12-03 · V0.0-A
+- Fork原始threejs-water並clone到Windows本機；保留MIT License。
+- 原始npm找不到：重啟VS Code後PATH正常；PowerShell限制npm.ps1，改用CMD，未要求降低安全設定。
+- 使用者回報npm ci/dev/build及水面、模型、互動光影通過；截圖證實Vite 6.4.3、366ms啟動、123 modules、1.55s build、dist及node_modules存在。
+- 已知警告：minified JS 935.12 kB，gzip 227.16 kB，超過500 kB提示，非建置失敗；留待分割及效能優化。
+- GitHub基線 main f35a700a16fe386beac997806ed4471018c93ef7。
+## V0.0-B · 文件初始化
+- 新增五份開發文件；不修改原始程式或套件。防黃牛自建與實景3D重建採條件式評估；保留所有核心需求。
+- 待辦：閱讀實際WaterApp/Renderer生命週期、加入React/路由/GSAP、封裝泳池、建置與瀏覽器回歸測試。
+- 正式建置base目前沿用原始/threejs-water/，部署時修正。尚未驗證公開部署。
