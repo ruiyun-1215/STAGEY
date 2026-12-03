@@ -13,3 +13,12 @@ main h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.2; }
 .pool-frame { display: block; width: 100%; height: clamp(380px, 66vh, 800px); border: 1px solid #b9d0db; border-radius: .6rem; background: #000; margin-bottom: .6rem; }
 footer { padding: 1rem; text-align: center; font-size: .85rem; color: #4b6470; }
 @media (max-width: 600px) { .stagey-header { gap: .5rem; } nav { font-size: .9rem; } }
+
+.stagey-app { min-height: 100vh; }
+.theme-toggle { margin-left: auto; padding: .45rem .7rem; font: inherit; color: inherit; background: transparent; border: 1px solid #91a9b4; border-radius: .4rem; cursor: pointer; }
+button:focus-visible { outline: 2px solid #4587ac; outline-offset: 3px; }
+.stagey-app[data-theme="night"] { background: #14161b; color: #e0edf4; }
+.stagey-app[data-theme="night"] .stagey-header { background: #292d35; border-color: #414b56; }
+.stagey-app[data-theme="night"] a, .stagey-app[data-theme="night"] .brand { color: #b8e1f5; }
+.stagey-app[data-theme="night"] nav a[aria-current="page"] { background: #123d67; }
+.stagey-app[data-theme="night"] .stagey-note, .stagey-app[data-theme="night"] footer { color: #b0c0cb; }
