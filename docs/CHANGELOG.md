@@ -9,3 +9,10 @@
 - 新增五份開發文件；不修改原始程式或套件。防黃牛自建與實景3D重建採條件式評估；保留所有核心需求。
 - 待辦：閱讀實際WaterApp/Renderer生命週期、加入React/路由/GSAP、封裝泳池、建置與瀏覽器回歸測試。
 - 正式建置base目前沿用原始/threejs-water/，部署時修正。尚未驗證公開部署。
+
+## V0.0-B1 · 隔離泳池與網站骨架（待本機驗收）
+- PR #1 已合併；使用者截圖確認五份文件同步。
+- 原始 index.html 完整保存在 pool.html，原始 src/main.ts、WaterApp、Shader、模型、LICENSE、套件及鎖定檔不變。
+- 新增暫時的 TypeScript 外層、hash 導覽及六個入口；首頁以 iframe 隔離舊泳池，離開首頁移除 iframe，避免跨頁持續執行舊渲染迴圈。此為過渡整合，並非最終 React 或迷你泳池設計。
+- Vite 雙入口，base 改為相對路徑；待驗證開發與正式 preview 的素材載入。
+- React、GSAP、正式元件及視覺仍待下一子階段；不宣稱已完成。

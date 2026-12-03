@@ -1,0 +1,15 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f7f7f2; color: #183b4e; font: 16px/1.6 system-ui, sans-serif; }
+a { color: #145a83; }
+.stagey-header { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1rem clamp(1rem, 4vw, 3rem); background: white; border-bottom: 1px solid #dce5e8; }
+.brand { font-size: 1.5rem; font-weight: 800; color: #183b4e; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+nav a { padding: .4rem .65rem; border-radius: .4rem; text-decoration: none; }
+nav a[aria-current="page"] { background: #dceef6; font-weight: 700; }
+a:focus-visible { outline: 2px solid #145a83; outline-offset: 3px; }
+main { max-width: 1440px; margin: auto; padding: 1.5rem clamp(1rem, 4vw, 3rem); min-height: 60vh; }
+main h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.2; }
+.stagey-note { font-size: .9rem; color: #4b6470; }
+.pool-frame { display: block; width: 100%; height: clamp(380px, 66vh, 800px); border: 1px solid #b9d0db; border-radius: .6rem; background: #000; margin-bottom: .6rem; }
+footer { padding: 1rem; text-align: center; font-size: .85rem; color: #4b6470; }
+@media (max-width: 600px) { .stagey-header { gap: .5rem; } nav { font-size: .9rem; } }
