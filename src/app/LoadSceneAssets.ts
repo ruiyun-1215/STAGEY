@@ -28,6 +28,7 @@ export async function loadSceneAssets(): Promise<SceneAssets> {
   tileTexture.generateMipmaps = true;
 
   // Load Skybox cubemap textures (X, Y, Z directions)
+  try {
   const cubemap = await new THREE.CubeTextureLoader().loadAsync([
     `${base}xpos.jpg`,
     `${base}xneg.jpg`,
@@ -43,4 +44,5 @@ export async function loadSceneAssets(): Promise<SceneAssets> {
   cubemap.generateMipmaps = false;
 
   return { tileTexture, cubemap };
+  } catch (error) { tileTexture.dispose(); throw error; }
 }

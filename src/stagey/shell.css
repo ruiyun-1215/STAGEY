@@ -22,3 +22,10 @@ button:focus-visible { outline: 2px solid #4587ac; outline-offset: 3px; }
 .stagey-app[data-theme="night"] a, .stagey-app[data-theme="night"] .brand { color: #b8e1f5; }
 .stagey-app[data-theme="night"] nav a[aria-current="page"] { background: #123d67; }
 .stagey-app[data-theme="night"] .stagey-note, .stagey-app[data-theme="night"] footer { color: #b0c0cb; }
+
+.pool-scene { position: relative; height: clamp(340px, 65vh, 760px); background: #000; border-radius: .6rem; overflow: hidden; }
+.pool-host { position: absolute; inset: 0; }
+.pool-host canvas { display: block; width: 100%; height: 100%; }
+.pool-host canvas:focus-visible { outline: 2px solid #9fe1ff; outline-offset: -3px; }
+.pool-status { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 1rem; color: white; background: linear-gradient(135deg,#24536e,#102a40); }
+.pool-status button { padding: .5rem; cursor: pointer; }

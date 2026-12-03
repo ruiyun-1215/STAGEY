@@ -151,4 +151,5 @@ export class CausticsPass {
     this.renderer.render(this.scene, this.camera);
     this.renderer.setRenderTarget(null);
   }
+  dispose() { this.target.dispose(); this.mesh.geometry.dispose(); this.boxMaterial.dispose(); this.roundedBoxMaterial?.dispose(); }
 }

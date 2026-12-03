@@ -1,0 +1,39 @@
+import { useEffect, useRef, useState } from 'react';
+import type { WaterApp } from '../../app/WaterApp';
+
+export function PoolScene() {
+  const host = useRef<HTMLDivElement>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  useEffect(() => {
+    let cancelled = false;
+    let app: WaterApp | undefined;
+    setStatus('loading');
+    const fail = (error: unknown) => {
+      if (cancelled) return;
+      console.error('STAGEY pool:', error);
+      app?.dispose();
+      setStatus('error');
+    };
+    void import('../../app/WaterApp').then(async ({ WaterApp }) => {
+      if (cancelled || !host.current) return;
+      app = new WaterApp(host.current, fail);
+      await app.init();
+      if (!cancelled) setStatus(current => current === 'error' ? current : 'ready');
+    }).catch(fail);
+    return () => { cancelled = true; app?.dispose(); };
+  }, [attempt]);
+  return <section aria-label="泳池場景">
+    <div className="pool-scene">
+      <div className="pool-host" ref={host} />
+      {status !== 'ready' && <div className="pool-status" role="status">
+        {status === 'loading' ? '泳池載入中…' : <>
+          <p>目前無法呈現 3D 泳池，仍可使用上方文字導覽。</p>
+          <button type="button" onClick={() => setAttempt(value => value + 1)}>重新載入泳池</button>
+        </>}
+      </div>}
+    </div>
+    <p className="stagey-note">拖曳水面產生波紋；拖曳背景旋轉鏡頭。點擊泳池後可按空白鍵暫停。</p>
+    <a href={new URL('pool.html', document.baseURI).href} target="_blank" rel="noopener noreferrer">原始泳池測試與作者資訊</a>
+  </section>;
+}
