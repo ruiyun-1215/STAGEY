@@ -27,3 +27,7 @@
 - B2 使用者回報全部功能驗收通過，172 modules、2.53s build；PR #3 合併。B3-S 更新 nanoid 3.3.20、postcss 8.5.34、source-map-js 1.3.0、Vite 6.4.6；PR #4 合併 main 4c190e1，使用者截圖確認 npm audit 0。esbuild 指令碼及 bundle 大小警告仍保留。
 - B3 新增 PoolScene，動態載入 WaterApp、直接掛載容器、ResizeObserver、局部鍵盤、清理 RAF/事件/GUI/render targets/materials/geometry/context，並提供載入失敗重試及文字導覽。保留 pool.html 與原作者說明、shader、物理演算法及鎖定檔。首頁暫不載入非同步 Duck，獨立 Demo 保留；正式模型及日夜光源待後續階段。
 - 本次尚未執行 TypeScript/build 或實際 WebGL 測試，不宣稱已驗收；非同步資源及反覆掛載需回歸測試。
+
+## 2026-12-06 · B3 驗收與 V0.1-A1
+- B3 本機 build 173 modules、4.07s；無痕 Console 回傳 ['',1,0]、['#/exchange',0,0]、['#/',1,0]，原紅色錯誤未重現；PR #5 已合併 49a054a。完整 GPU profiling 尚待後續。
+- A1 使用原有 Rounded Box 尺寸介面統一渲染及物理邊界，新增白色池框與原創程序磁磚、固定俯視鏡頭及容器 fit。獨立 Demo 保留自由鏡頭及原始材質。水色、陽光、夜間燈光、玩偶仍待後續；未執行本機建置或 WebGL 驗收。

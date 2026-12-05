@@ -3,7 +3,7 @@ export function HomePage() {
   return <>
     <h1>Hi, I'm STAGEY.</h1>
     <p>Your next stage starts here.</p>
-    <p className="stagey-note">V0.0-B3 · 直接掛載泳池測試區，尚未套用正式視覺。</p>
+    <p className="stagey-note">V0.1-A1 · 泳池形狀與俯視構圖測試，水面光影仍待精修。</p>
     <PoolScene />
   </>;
 }

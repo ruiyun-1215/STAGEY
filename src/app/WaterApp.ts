@@ -7,6 +7,8 @@ import { Water } from '../Water';
 import { InteractionController } from './InteractionController';
 import { loadSceneAssets } from './LoadSceneAssets';
 import { SimulationControls } from './SimulationControls';
+import { poolLayout } from '../stagey/config/poolVisualPresets';
+import { createPoolRim, createPoolTiles } from '../stagey/scene/PoolArchitecture';
 
 /**
  * Main application coordinator class.
@@ -29,6 +31,8 @@ export class WaterApp {
   private interaction!: InteractionController;
   private previousTime = performance.now();
   private disposed = false;
+  private rim?: ReturnType<typeof createPoolRim>;
+  private stageyTiles?: THREE.Texture;
   private frame = 0;
   private observer?: ResizeObserver;
   private assets?: Awaited<ReturnType<typeof loadSceneAssets>>;
@@ -47,7 +51,7 @@ export class WaterApp {
     // Establish WebGL Context
     this.webglRenderer = new THREE.WebGLRenderer({ antialias: true });
     this.webglRenderer.setPixelRatio(this.host ? Math.min(window.devicePixelRatio, 2) : window.devicePixelRatio);
-    this.webglRenderer.setClearColor(0x000000);
+    this.webglRenderer.setClearColor(this.host ? poolLayout.background : 0x000000);
     container.appendChild(this.webglRenderer.domElement);
     if (this.host) {
       this.webglRenderer.domElement.tabIndex = 0;
@@ -64,7 +68,8 @@ export class WaterApp {
     // Instantiate core water simulation grid
     this.water = new Water(this.webglRenderer);
     // Instantiate graphics render passes manager
-    this.renderer = new Renderer(this.webglRenderer, tileTexture, cubemap);
+    if (this.host) this.stageyTiles = createPoolTiles();
+    this.renderer = new Renderer(this.webglRenderer, this.stageyTiles ?? tileTexture, cubemap);
 
     // Add rendering meshes to the main ThreeJS scene
     this.scene.add(
@@ -192,7 +197,20 @@ export class WaterApp {
       },
     });
 
-    if (this.host) this.controls.hide();
+    if (this.host) {
+      this.controls.hide();
+      Object.assign(this.controls, {
+        poolShape: 'Rounded Box',
+        cornerRadius: poolLayout.cornerRadius,
+        poolWidth: poolLayout.halfWidth,
+        poolHeight: poolLayout.depth,
+        poolLength: poolLayout.halfLength,
+      });
+      this.renderer.setPoolShape('Rounded Box', poolLayout.cornerRadius, poolLayout.halfWidth, poolLayout.depth, poolLayout.halfLength);
+      this.rim = createPoolRim();
+      this.scene.add(this.rim);
+      this.cameraController.setStageyView(poolLayout.pitch, poolLayout.yaw);
+    }
 
     // Connect user mouse/touch controllers for orbiting, zooming, and dragging objects
     this.interaction = new InteractionController({
@@ -253,8 +271,8 @@ export class WaterApp {
     const poolLength = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolLength;
     for (let i = 0; i < 20; i++) {
       this.water.addDrop(
-        Math.random() * 2 - 1,
-        Math.random() * 2 - 1,
+        Math.random() * 1.8 - 0.9,
+        Math.random() * 1.8 - 0.9,
         0.03,
         i % 2 === 0 ? -0.01 : 0.01,
         poolWidth,
@@ -357,6 +375,16 @@ export class WaterApp {
 
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    if (this.host) {
+      // Fit the complete rim in both landscape and narrow containers.
+      const vertical = THREE.MathUtils.degToRad(this.camera.fov / 2);
+      const horizontal = Math.atan(Math.tan(vertical) * this.camera.aspect);
+      const distance = Math.max(
+        (poolLayout.halfWidth + poolLayout.rimWidth) / Math.tan(horizontal),
+        (poolLayout.halfLength + poolLayout.rimWidth) / Math.tan(vertical)
+      ) * 1.2;
+      this.cameraController.fitStageyView(distance);
+    }
     this.webglRenderer.setSize(width, height);
     this.renderer.setSize(width, height);
     this.draw();
@@ -404,6 +432,9 @@ export class WaterApp {
         object.dispose();
       }
     });
+    this.rim?.geometry.dispose();
+    this.rim?.material.dispose();
+    this.stageyTiles?.dispose();
     this.renderer?.dispose();
     this.water?.dispose();
     this.assets?.tileTexture.dispose();

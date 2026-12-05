@@ -46,3 +46,9 @@
 - [ ] 窄視窗 resize、快速反覆離開/返回、載入中離開、StrictMode、無重複 canvas/GUI 或重大 console 錯誤。
 - [ ] WebGL 不可用時文字導覽及重試可用；原 pool.html 所有模型與 GUI 獨立正常。
 - [ ] npm audit、資源釋放檢查。完整 GPU profiling 尚待執行；正式模型、日夜泳池材質及縮放動畫不在此輪。
+
+## V0.1-A1（待本機驗收）
+- [ ] build、dev、preview；首頁長方形、白色池框、俯視、無裁切及黑色背景。
+- [ ] 水波、球體拖曳及暫停正常；首頁固定鏡頭，獨立 pool.html 自由鏡頭及模型保持正常。
+- [ ] 桌面與窄視窗構圖、Canvas 1/0/1、iframe 0、Console、npm audit。
+- [ ] 依使用者截圖評估構圖比例與材質；白天光學精修及夜間模式不在本輪驗收。

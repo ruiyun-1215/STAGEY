@@ -24,13 +24,27 @@ export class CameraController {
   private lastX = 0; // Last pointer X coordinate
   private lastY = 0; // Last pointer Y coordinate
   private lastTime = 0; // Timestamp of the last move event (ms)
-  private orbiting = false; // Flag indicating if the user is actively dragging to orbit
+  private orbiting = false;
+  private stageyView = false; // Flag indicating if the user is actively dragging to orbit
 
   /**
    * Initializes the drag-to-orbit state with the current cursor position and time.
    * Resets any existing velocity/momentum.
    */
+  setStageyView(pitch: number, yaw: number) {
+    this.stageyView = true;
+    this.angleX = pitch;
+    this.angleY = yaw;
+    this.target.set(0, 0, 0);
+    this.stopInertia();
+  }
+
+  fitStageyView(distance: number) {
+    if (this.stageyView) this.distance = distance;
+  }
+
   beginOrbit(x: number, y: number, time: number) {
+    if (this.stageyView) return;
     this.lastX = x;
     this.lastY = y;
     this.lastTime = time;
@@ -128,6 +142,7 @@ export class CameraController {
    * Adjusts the camera zoom distance by a scaling multiplier, clamping within bounds.
    */
   zoomByScale(scale: number) {
+    if (this.stageyView) return;
     this.distance = THREE.MathUtils.clamp(this.distance * scale, MIN_DISTANCE, MAX_DISTANCE);
   }
 

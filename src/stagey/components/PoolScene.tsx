@@ -33,7 +33,7 @@ export function PoolScene() {
         </>}
       </div>}
     </div>
-    <p className="stagey-note">拖曳水面產生波紋；拖曳背景旋轉鏡頭。點擊泳池後可按空白鍵暫停。</p>
+    <p className="stagey-note">拖曳水面產生波紋；拖曳測試球體觀察水面互動。首頁採固定俯視構圖，點擊泳池後可按空白鍵暫停。</p>
     <a href={new URL('pool.html', document.baseURI).href} target="_blank" rel="noopener noreferrer">原始泳池測試與作者資訊</a>
   </section>;
 }
