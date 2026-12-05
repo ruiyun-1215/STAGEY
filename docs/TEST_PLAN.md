@@ -36,3 +36,13 @@
 - [ ] React六入口、404、返回、歷史及刷新；首頁iframe正常、子頁卸載、反覆返回無重複。
 - [ ] GSAP淡入、快速切換、減少動態效果、日夜外層切換；泳池本身日夜不在本階段。
 - [ ] 原始pool.html、模型/水面/光影、鍵盤及窄視窗回歸；Console無重大錯誤。
+
+## B2 / B3-S 驗收紀錄
+- [x] B2 使用者回報功能清單通過，截圖確認 build/preview/日夜介面及正確 commit。
+- [x] B3-S 使用者回報回歸通過，截圖確認 npm audit 0、PR #4 合併及 main 4c190e1。
+## V0.0-B3（待驗收）
+- [ ] dev/build/preview、雙入口正常；首頁直接 canvas 無 iframe、無原說明或 GUI。
+- [ ] 水波、拖曳球體、鏡頭及局部鍵盤；子頁按鍵不觸發泳池。
+- [ ] 窄視窗 resize、快速反覆離開/返回、載入中離開、StrictMode、無重複 canvas/GUI 或重大 console 錯誤。
+- [ ] WebGL 不可用時文字導覽及重試可用；原 pool.html 所有模型與 GUI 獨立正常。
+- [ ] npm audit、資源釋放檢查。完整 GPU profiling 尚待執行；正式模型、日夜泳池材質及縮放動畫不在此輪。

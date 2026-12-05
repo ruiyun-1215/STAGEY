@@ -269,4 +269,5 @@ export class WaterSurfacePass {
     this.state.syncUniforms(material);
     material.uniformsNeedUpdate = true;
   }
+  dispose() { this.aboveMesh.geometry.dispose(); this.belowMesh.geometry.dispose(); this.aboveMaterial.dispose(); this.belowMaterial.dispose(); this.roundedBoxAboveMaterial?.dispose(); this.roundedBoxBelowMaterial?.dispose(); }
 }

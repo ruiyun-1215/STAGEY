@@ -157,4 +157,5 @@ export class PoolPass {
     geometry.setIndex(indices);
     return geometry;
   }
+  dispose() { this.boxGeometry.dispose(); this.boxMaterial.dispose(); this.roundedBoxGeometry?.dispose(); this.roundedBoxMaterial?.dispose(); }
 }

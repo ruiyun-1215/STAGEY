@@ -394,4 +394,5 @@ export class ObjectTexturePass {
     });
     return materials;
   }
+  dispose() { this.reflectionTarget.dispose(); this.clippedReflectionTarget.dispose(); this.refractionTarget.dispose(); this.shadowTarget.dispose(); this.shadowMaterial.dispose(); }
 }
