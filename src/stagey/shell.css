@@ -33,3 +33,7 @@ button:focus-visible { outline: 2px solid #4587ac; outline-offset: 3px; }
 /* A1 composition; night lighting follows in B1. */
 .pool-scene { background: #eceeea; height: clamp(340px, 68vh, 780px); }
 @media (max-width: 600px) { .pool-scene { height: clamp(280px, 65vw, 420px); } }
+
+/* A1-R: match the wide pool composition rather than a fixed-height canvas. */
+.pool-scene { height: auto; aspect-ratio: 1.95 / 1; background: #f0f0eb; border-radius: .35rem; }
+@media (max-width: 600px) { .pool-scene { height: auto; aspect-ratio: 1.65 / 1; } }

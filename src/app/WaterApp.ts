@@ -8,7 +8,7 @@ import { InteractionController } from './InteractionController';
 import { loadSceneAssets } from './LoadSceneAssets';
 import { SimulationControls } from './SimulationControls';
 import { poolLayout } from '../stagey/config/poolVisualPresets';
-import { createPoolRim, createPoolTiles } from '../stagey/scene/PoolArchitecture';
+import { createPoolRim, createPoolTiles, createPoolDeck } from '../stagey/scene/PoolArchitecture';
 
 /**
  * Main application coordinator class.
@@ -33,6 +33,7 @@ export class WaterApp {
   private disposed = false;
   private rim?: ReturnType<typeof createPoolRim>;
   private stageyTiles?: THREE.Texture;
+  private deck?: ReturnType<typeof createPoolDeck>;
   private frame = 0;
   private observer?: ResizeObserver;
   private assets?: Awaited<ReturnType<typeof loadSceneAssets>>;
@@ -208,7 +209,8 @@ export class WaterApp {
       });
       this.renderer.setPoolShape('Rounded Box', poolLayout.cornerRadius, poolLayout.halfWidth, poolLayout.depth, poolLayout.halfLength);
       this.rim = createPoolRim();
-      this.scene.add(this.rim);
+      this.deck = createPoolDeck();
+      this.scene.add(this.rim, this.deck);
       this.cameraController.setStageyView(poolLayout.pitch, poolLayout.yaw);
     }
 
@@ -357,6 +359,9 @@ export class WaterApp {
     // 4. Render water surface meshes
     this.renderer.renderWater(this.water, this.camera);
     // 5. Draw final composited scene on screen
+    // CausticsPass uses a black clear color for its offscreen target.
+    // Restore the intended display clear color only before the final scene.
+    if (this.host) this.webglRenderer.setClearColor(poolLayout.background, 1);
     this.webglRenderer.render(this.scene, this.camera);
   };
 
@@ -382,7 +387,7 @@ export class WaterApp {
       const distance = Math.max(
         (poolLayout.halfWidth + poolLayout.rimWidth) / Math.tan(horizontal),
         (poolLayout.halfLength + poolLayout.rimWidth) / Math.tan(vertical)
-      ) * 1.2;
+      ) * 1.09;
       this.cameraController.fitStageyView(distance);
     }
     this.webglRenderer.setSize(width, height);
@@ -435,6 +440,9 @@ export class WaterApp {
     this.rim?.geometry.dispose();
     this.rim?.material.dispose();
     this.stageyTiles?.dispose();
+    this.deck?.geometry.dispose();
+    this.deck?.material.map?.dispose();
+    this.deck?.material.dispose();
     this.renderer?.dispose();
     this.water?.dispose();
     this.assets?.tileTexture.dispose();
