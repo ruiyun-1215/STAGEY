@@ -57,3 +57,7 @@
 - [ ] 泳池占容器寬度較 A1 明顯增加、池框更薄、四邊完整、白色池畔磁磚取代黑背景。
 - [ ] 池底細方格可見且折射一致，池畔開孔不遮水面；桌面及窄視窗不裁切。
 - [ ] build/dev/preview、水波、球體拖曳、暫停、路由回歸、standalone、Console、audit。白天光學及夜晚燈光仍待後續。
+
+## V0.1-A1-R2 (pending)
+- [ ] build/dev/preview; thin rim and deck opening, no gaps; wall tint and water clarity; click/drag ripples; Shift held before mouse-down lifts sphere, release while running produces displacement; regular drag remains horizontal.
+- [ ] route cycling, Canvas 1/0/1, original demo drag and shader regression, audit and clean status. Compare first return vs repeated return lag; actual GPU profiling pending.

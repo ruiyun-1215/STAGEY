@@ -35,3 +35,7 @@
 ## V0.1-A1-R · 2026-12-06
 - A1 fcdd226 本機 build 175 modules / 3.98s，使用者回報互動及回歸測試正常。實際截圖顯示黑背景、池體偏小、池框偏厚、池底磁磚過大，視覺不予結案。
 - A1-R 調整比例 4:1.9、池框 .065、pitch -89°、響應式容器及鏡頭留白；程序磁磚每張 8×8；新增有真實開孔的池畔磁磚 mesh。最終畫面重設 clear color，避免焦散 pass 黑色清除值污染背景。保留原 shader、模擬與 standalone 行為（本輪未修改原始 Demo 專屬設定）。待本機 build / WebGL 驗收。
+
+## V0.1-A1-R2 · 2026-12-06
+- R1 build 175 modules / 6.69s confirmed. User reports lift regression, unnatural ripples, sharp color bands, preference for nearly invisible rim and slight preview navigation lag.
+- R2 introduces Shift-drag vertical movement for fixed overhead view, throttled/softer pointer drops, nearly flush rim, STAGEY-specific wall shading and Fresnel adjustments, DPR cap 1.5 and duplicate resize guard. Build/WebGL and performance measurement pending. No claim of eliminating lag; standalone shader branch preserved.

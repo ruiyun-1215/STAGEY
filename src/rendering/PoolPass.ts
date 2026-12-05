@@ -95,6 +95,7 @@ export class PoolPass {
         this.roundedBoxMaterial = new THREE.ShaderMaterial({
           vertexShader: roundedBoxVert,
           fragmentShader: roundedBoxFrag,
+          defines: this.tileTexture.userData.stageyVisual ? { STAGEY_VISUAL: 1 } : {},
           uniforms: {
             light: { value: this.state.lightDirection.clone() },
             ...this.state.createUniforms(),

@@ -36,6 +36,8 @@ export class WaterApp {
   private deck?: ReturnType<typeof createPoolDeck>;
   private frame = 0;
   private observer?: ResizeObserver;
+  private lastWidth = 0;
+  private lastHeight = 0;
   private assets?: Awaited<ReturnType<typeof loadSceneAssets>>;
   private readonly events = new AbortController();
   constructor(private readonly host?: HTMLElement, private readonly onError?: (error: unknown) => void) {}
@@ -51,7 +53,7 @@ export class WaterApp {
 
     // Establish WebGL Context
     this.webglRenderer = new THREE.WebGLRenderer({ antialias: true });
-    this.webglRenderer.setPixelRatio(this.host ? Math.min(window.devicePixelRatio, 2) : window.devicePixelRatio);
+    this.webglRenderer.setPixelRatio(this.host ? Math.min(window.devicePixelRatio, 1.5) : window.devicePixelRatio);
     this.webglRenderer.setClearColor(this.host ? poolLayout.background : 0x000000);
     container.appendChild(this.webglRenderer.domElement);
     if (this.host) {
@@ -69,7 +71,10 @@ export class WaterApp {
     // Instantiate core water simulation grid
     this.water = new Water(this.webglRenderer);
     // Instantiate graphics render passes manager
-    if (this.host) this.stageyTiles = createPoolTiles();
+    if (this.host) {
+      this.stageyTiles = createPoolTiles();
+      this.stageyTiles.userData.stageyVisual = true;
+    }
     this.renderer = new Renderer(this.webglRenderer, this.stageyTiles ?? tileTexture, cubemap);
 
     // Add rendering meshes to the main ThreeJS scene
@@ -271,12 +276,12 @@ export class WaterApp {
   private seedWater() {
     const poolWidth = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolWidth;
     const poolLength = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolLength;
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < (this.host ? 8 : 20); i++) {
       this.water.addDrop(
         Math.random() * 1.8 - 0.9,
         Math.random() * 1.8 - 0.9,
         0.03,
-        i % 2 === 0 ? -0.01 : 0.01,
+        (i % 2 === 0 ? -1 : 1) * (this.host ? 0.004 : 0.01),
         poolWidth,
         poolLength
       );
@@ -378,6 +383,9 @@ export class WaterApp {
     const width = Math.max(1, this.host ? this.host.clientWidth : isMobile ? window.innerWidth : window.innerWidth - help.clientWidth - 20);
     const height = Math.max(1, this.host ? this.host.clientHeight : window.innerHeight);
 
+    if (this.host && width === this.lastWidth && height === this.lastHeight) return;
+    this.lastWidth = width;
+    this.lastHeight = height;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     if (this.host) {

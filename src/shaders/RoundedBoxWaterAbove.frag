@@ -24,7 +24,12 @@ const float IOR_AIR = 1.0;
 const float IOR_WATER = 1.333;
 
 // Water color tints for light absorption simulation
-const vec3 abovewaterColor = vec3(0.25, 1.0, 1.25); // Looking down
+#ifdef STAGEY_VISUAL
+const vec3 abovewaterColor = vec3(0.48, 0.93, 1.02);
+#else
+const vec3 abovewaterColor = vec3(0.25, 1.0, 1.25);
+#endif
+ // Looking down
 const vec3 underwaterColor = vec3(0.4, 0.9, 1.0); // Looking up
 const float torusKnotShadowRadius = 0.13;
 
@@ -421,14 +426,20 @@ vec3 getTorusKnotColor(vec3 point, vec3 center) {
 }
 
 vec3 getWallColor(vec3 point) {
+  #ifdef STAGEY_VISUAL
+  float scale = 0.72;
+#else
   float scale = 0.5;
+#endif
   vec3 wallColor;
   vec3 normal;
   vec2 uv;
   getRoundedBoxNormalAndUV(point, cornerRadius, normal, uv);
   wallColor = texture2D(tiles, uv).rgb;
 
+  #ifndef STAGEY_VISUAL
   scale /= max(length(point), 1.0);
+#endif
   if (sphereEnabled) {
     for (int i = 0; i < MAX_SPHERES; i++) {
       if (i >= sphereCount) break;
@@ -465,7 +476,11 @@ vec3 getWallColor(vec3 point) {
         vec2(0.5 / poolWidth, 0.5 / poolLength) +
         0.5
     );
+    #ifdef STAGEY_VISUAL
+    scale += diffuse * (0.16 + caustic.r * 1.5 * mix(0.65, 1.0, caustic.g));
+#else
     scale += diffuse * caustic.r * 2.0 * caustic.g;
+#endif
   } else {
     vec2 t = intersectRoundedBox(point, refractedLight, cornerRadius);
     diffuse *=
@@ -638,7 +653,11 @@ void main() {
   vec3 refractedRay = refract(incomingRay, normal, IOR_AIR / IOR_WATER);
 
   // Fresnel approximation: determines how reflective the surface is based on viewing angle
+  #ifdef STAGEY_VISUAL
+  float fresnel = mix(0.025, 1.0, pow(1.0 - clamp(dot(normal, -incomingRay), 0.0, 1.0), 5.0));
+#else
   float fresnel = mix(0.25, 1.0, pow(1.0 - dot(normal, -incomingRay), 3.0));
+#endif
 
   // Trace the paths of reflected and refracted light rays
   vec3 reflectedColor = getSurfaceRayColor(vPosition, reflectedRay, abovewaterColor);

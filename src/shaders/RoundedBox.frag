@@ -312,7 +312,11 @@ void getRoundedBoxNormalAndUV(vec3 point, float R, out vec3 normal, out vec2 uv)
  * and overlays underwater caustics.
  */
 vec3 getWallColor(vec3 point) {
+  #ifdef STAGEY_VISUAL
+  float scale = 0.72;
+#else
   float scale = 0.5;
+#endif
   vec3 wallColor;
   vec3 normal;
   vec2 uv;
@@ -322,7 +326,9 @@ vec3 getWallColor(vec3 point) {
   wallColor = texture2D(tiles, uv).rgb;
 
   // 2. Modulate intensity by distance and distance-field ambient occlusion from active simulation objects
+  #ifndef STAGEY_VISUAL
   scale /= length(point);
+#endif
   if (sphereEnabled) {
     for (int i = 0; i < MAX_SPHERES; i++) {
       if (i >= sphereCount) break;
@@ -364,7 +370,11 @@ vec3 getWallColor(vec3 point) {
         vec2(0.5 / poolWidth, 0.5 / poolLength) +
         0.5
     );
+    #ifdef STAGEY_VISUAL
+    scale += diffuse * (0.16 + caustic.r * 1.5 * mix(0.65, 1.0, caustic.g));
+#else
     scale += diffuse * caustic.r * 2.0 * caustic.g;
+#endif
   } else {
     // Above-water: trace soft shadow edges near the boundary surface
     vec2 t = intersectRoundedBox(point, refractedLight, cornerRadius);
@@ -382,7 +392,12 @@ void main() {
 
   // Apply underwater blue-green color absorption tinting
   vec4 info = texture2D(water, vPosition.xz * vec2(0.5 / poolWidth, 0.5 / poolLength) + 0.5);
+#ifdef STAGEY_VISUAL
+  float submerged = 1.0 - smoothstep(-0.035, 0.035, vPosition.y - info.r);
+  gl_FragColor.rgb *= mix(vec3(1.0), vec3(0.48, 0.93, 1.02), submerged);
+#else
   if (vPosition.y < info.r) {
     gl_FragColor.rgb *= underwaterColor * 1.2;
   }
+#endif
 }

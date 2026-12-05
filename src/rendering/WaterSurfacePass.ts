@@ -213,7 +213,7 @@ export class WaterSurfacePass {
           BVHShaderGLSL.bvh_ray_functions,
         ].join('\n')
       ),
-      defines: { USE_MESH_RAY_TRACING: 0 },
+      defines: { USE_MESH_RAY_TRACING: 0, ...(tileTexture.userData.stageyVisual ? { STAGEY_VISUAL: 1 } : {}) },
       uniforms: {
         meshBVH: { value: null },
         meshNormalAttribute: { value: null },
