@@ -21,3 +21,6 @@
 
 ### R2 visual feedback
 Nearly invisible coping (0.012 world units), matching deck color; preserve white tiled deck. Soften wall/water color transitions, avoid dark bands. Normal drag moves horizontally; Shift-drag provides explicit elevation with fixed top camera. Later toys need independent floating behavior and touch/keyboard accessible controls.
+
+### A2 daylight refinement
+R2 geometry accepted by user. Preserve near-invisible coping, white deck, overhead camera and interaction. Daylight should exhibit subtle continuous motion even without input, visible refracted tile detail, natural light focusing and soft sunlight glints; avoid uniform neon cyan and clipped highlights. A2 parameters provisional, actual rendering acceptance pending.

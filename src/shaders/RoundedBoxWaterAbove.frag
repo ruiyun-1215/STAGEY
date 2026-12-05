@@ -25,7 +25,7 @@ const float IOR_WATER = 1.333;
 
 // Water color tints for light absorption simulation
 #ifdef STAGEY_VISUAL
-const vec3 abovewaterColor = vec3(0.48, 0.93, 1.02);
+const vec3 abovewaterColor = vec3(0.52, 0.88, 0.98);
 #else
 const vec3 abovewaterColor = vec3(0.25, 1.0, 1.25);
 #endif
@@ -427,7 +427,7 @@ vec3 getTorusKnotColor(vec3 point, vec3 center) {
 
 vec3 getWallColor(vec3 point) {
   #ifdef STAGEY_VISUAL
-  float scale = 0.72;
+  float scale = 0.58;
 #else
   float scale = 0.5;
 #endif
@@ -477,7 +477,7 @@ vec3 getWallColor(vec3 point) {
         0.5
     );
     #ifdef STAGEY_VISUAL
-    scale += diffuse * (0.16 + caustic.r * 1.5 * mix(0.65, 1.0, caustic.g));
+    scale += diffuse * (0.12 + min(caustic.r * 1.85, 1.15) * mix(0.65, 1.0, caustic.g));
 #else
     scale += diffuse * caustic.r * 2.0 * caustic.g;
 #endif
@@ -696,5 +696,14 @@ void main() {
   }
 
   // Final composite color is a mix of refraction and reflection based on the Fresnel coefficient
+#ifdef STAGEY_VISUAL
+  // Broad and tight sun lobes, derived from the actual simulated normal.
+  // Keep highlights bounded and do not replace the refracted tile image.
+  float alignment = max(0.0, dot(reflectedRay, light));
+  float sunlight = 0.045 * pow(alignment, 48.0) + 0.16 * pow(alignment, 320.0);
+  vec3 daylight = mix(refractedColor, reflectedColor, fresnel);
+  gl_FragColor = vec4(daylight + sunlight * vec3(1.0, 0.96, 0.86), 1.0);
+#else
   gl_FragColor = vec4(mix(refractedColor, reflectedColor, fresnel), 1.0);
+#endif
 }

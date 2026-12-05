@@ -7,7 +7,7 @@ import { Water } from '../Water';
 import { InteractionController } from './InteractionController';
 import { loadSceneAssets } from './LoadSceneAssets';
 import { SimulationControls } from './SimulationControls';
-import { poolLayout } from '../stagey/config/poolVisualPresets';
+import { poolLayout, daylightOptics } from '../stagey/config/poolVisualPresets';
 import { createPoolRim, createPoolTiles, createPoolDeck } from '../stagey/scene/PoolArchitecture';
 
 /**
@@ -38,6 +38,7 @@ export class WaterApp {
   private observer?: ResizeObserver;
   private lastWidth = 0;
   private lastHeight = 0;
+  private ambientElapsed = 0;
   private assets?: Awaited<ReturnType<typeof loadSceneAssets>>;
   private readonly events = new AbortController();
   constructor(private readonly host?: HTMLElement, private readonly onError?: (error: unknown) => void) {}
@@ -205,6 +206,7 @@ export class WaterApp {
 
     if (this.host) {
       this.controls.hide();
+      this.renderer.lightDir.set(...daylightOptics.sunDirection).normalize();
       Object.assign(this.controls, {
         poolShape: 'Rounded Box',
         cornerRadius: poolLayout.cornerRadius,
@@ -331,6 +333,21 @@ export class WaterApp {
       this.water
     );
 
+    // Small, infrequent ambient disturbances keep real heightfield caustics alive.
+    // No time accumulation while paused; never replay a backlog after a slow frame.
+    if (this.host && !this.interaction.draggingObject) {
+      this.ambientElapsed += Math.min(seconds, 0.05);
+      if (this.ambientElapsed >= daylightOptics.ambientDropInterval) {
+        this.ambientElapsed = 0;
+        this.water.addDrop(
+          (Math.random() * 2 - 1) * 0.84,
+          (Math.random() * 2 - 1) * 0.84,
+          daylightOptics.ambientDropRadius,
+          daylightOptics.ambientDropStrength,
+          poolWidth, poolLength
+        );
+      }
+    }
     // 2. Solve wave equations (we run it twice per tick to speed up wave propagation velocities)
     this.water.stepSimulation(poolWidth, poolLength);
     this.water.stepSimulation(poolWidth, poolLength);

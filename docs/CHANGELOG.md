@@ -39,3 +39,7 @@
 ## V0.1-A1-R2 · 2026-12-06
 - R1 build 175 modules / 6.69s confirmed. User reports lift regression, unnatural ripples, sharp color bands, preference for nearly invisible rim and slight preview navigation lag.
 - R2 introduces Shift-drag vertical movement for fixed overhead view, throttled/softer pointer drops, nearly flush rim, STAGEY-specific wall shading and Fresnel adjustments, DPR cap 1.5 and duplicate resize guard. Build/WebGL and performance measurement pending. No claim of eliminating lag; standalone shader branch preserved.
+
+## V0.1-A2 · 2026-12-06
+- R2 1cdf388 local build 175 modules / 3.99s, Vite ready 540ms. User accepts geometry, rim, water color and lift/ripple improvements; reports mild initial Preview navigation lag improving on repeated navigation. Performance remains open, cause not established.
+- A2 adds low-amplitude periodic heightfield disturbances, daylight sun direction, bounded caustic gain and simulated-normal sun highlights. Reduces R2 flat brightness and slightly adjusts tint. No geometry, package or route changes. STAGEY only; local build and WebGL validation pending.

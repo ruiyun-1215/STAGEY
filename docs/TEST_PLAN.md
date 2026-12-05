@@ -61,3 +61,8 @@
 ## V0.1-A1-R2 (pending)
 - [ ] build/dev/preview; thin rim and deck opening, no gaps; wall tint and water clarity; click/drag ripples; Shift held before mouse-down lifts sphere, release while running produces displacement; regular drag remains horizontal.
 - [ ] route cycling, Canvas 1/0/1, original demo drag and shader regression, audit and clean status. Compare first return vs repeated return lag; actual GPU profiling pending.
+
+## V0.1-A2 (pending)
+- [ ] build/dev/preview; observe idle water for 15 seconds, verify subtle moving caustics rather than repeated strong drops; click/drag and Shift-lift/release still work.
+- [ ] pause freezes animation; resume without accumulated burst; tiles remain visible, no blown-out highlights, geometry unchanged, original pool.html unchanged.
+- [ ] route cycling, canvas 1/0/1, no iframe, console, audit, clean status; record cold/warm navigation lag separately (not a resolved performance issue).

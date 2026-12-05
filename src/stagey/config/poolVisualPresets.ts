@@ -16,3 +16,11 @@ export const poolLayout = {
   deck: '#f1f0eb',
   deckGrout: '#d9dbd6',
 } as const;
+
+// Initial daylight tuning; shared physical simulation remains unchanged.
+export const daylightOptics = {
+  sunDirection: [0.28, 0.94, 0.19] as const,
+  ambientDropInterval: 0.38,
+  ambientDropRadius: 0.055,
+  ambientDropStrength: 0.0018,
+} as const;
