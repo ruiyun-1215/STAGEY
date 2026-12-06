@@ -71,3 +71,32 @@ main .pool-hero-copy h1 { font-family: 'Funnel Display', system-ui, sans-serif; 
 .pool-hero-copy { z-index: 1; }
 .pool-status { z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .stagey-app, .stagey-header, .pool-hero-copy, .stagey-note, footer, .stagey-header a, .stagey-app .pool-scene::after { transition: none; } }
+
+/* A1 projected accessible hit targets; no second canvas. */
+.toy-links { position:absolute; inset:0; pointer-events:none; z-index:2; }
+.toy-links[hidden] { display:none; }
+.toy-link { position:absolute; transform:translate(-50%,-50%); width:clamp(44px,10vw,120px); height:clamp(44px,9vw,105px); display:flex; align-items:flex-end; justify-content:center; pointer-events:auto; text-decoration:none; }
+.toy-link span { white-space:nowrap; font-size:clamp(.65rem,1.1vw,.85rem); font-weight:700; background:#f8fbffed; color:#15394c; border-radius:999px; padding:.12rem .5rem; box-shadow:0 2px 6px #07324b33; transform:translateY(35%); }
+.toy-link:hover span,.toy-link:focus-visible span { background:#fff; outline:2px solid #4aa7d2; }
+@media(max-width:600px){main .pool-hero-copy h1{font-size:clamp(1.1rem,5vw,1.7rem)} .pool-hero-copy p{font-size:.65rem} .toy-link span{font-size:.6rem;padding:.05rem .2rem}}
+
+/* A2: make the projected labels less visually dominant and keep lower row inside the pool. */
+.toy-link span { transform:translateY(18%); background:#f8fbffe0; }
+
+/* B1 persistent canvas and lightweight secondary navigation */
+.stagey-workspace[data-home="false"] { display:grid; grid-template-columns:minmax(180px,240px) minmax(0,1fr); gap:clamp(1rem,3vw,2.5rem); max-width:1440px; margin:auto; padding:1.5rem clamp(1rem,4vw,3rem); align-items:start; }
+.stagey-workspace[data-home="false"] main { width:100%; min-width:0; padding:1rem 0; margin:0; }
+.stagey-workspace [hidden] { display:none!important; }
+.mini-pool { position:sticky; top:1rem; padding:.65rem; border-radius:1rem; background:#e9ece8; }
+.mini-home { display:block; padding:.35rem; text-decoration:none; font-weight:700; }
+.mini-water { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem .3rem; padding:1rem .3rem; border-radius:.8rem; background:radial-gradient(ellipse at 35% 25%,#63c5e2,#237ca9 60%,#164e75); box-shadow:inset 0 0 15px #123e6d99; }
+.mini-entry { display:flex; flex-direction:column; align-items:center; gap:.3rem; text-align:center; text-decoration:none; color:#fff; font-size:.72rem; padding:.25rem 0; border-radius:.5rem; }
+.stagey-app[data-theme="night"] .mini-entry { color:#fff; }
+.mini-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:38%; color:#34465b; font-size:1.4rem; box-shadow:2px 4px 6px #09395166,inset 0 1px 3px #fff9; }
+.mini-entry.selected,.mini-entry:hover,.mini-entry:focus-visible { background:#ffffff30; outline:2px solid #cceeff; outline-offset:0; }
+.stagey-app[data-theme="night"] .mini-pool { background:#343b43; }
+.stagey-app[data-theme="night"] .mini-water { background:radial-gradient(ellipse,#145a85,#092b4c 80%); box-shadow:inset 0 0 14px #4cc6ff88; }
+@media(max-width:720px){ .stagey-workspace[data-home="false"] { grid-template-columns:1fr; } .mini-pool { position:static; } .mini-water { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+/* B2: constrain the shared-element approximation to its workspace. */
+.stagey-workspace { overflow:clip; }

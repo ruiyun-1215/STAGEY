@@ -58,3 +58,19 @@
 ## V0.1-B2
 - B1 7cb5d0e accepted: user reports night visual acceptable; build 4.27s, 175 modules; same canvas checks true/true. Water upper-edge grid artifacts remain open alongside performance and tile continuity.
 - Add 550ms reversible theme interpolation on existing render loop, including paused redraw and reduced-motion preference. Limit embedded pixel ratio to 1.0 and skip night-only fragment calculations in fully day mode. Replace mismatched CSS tile grid outside 3D canvas with solid deck-colored surround; exact continuous tiling remains future polish. No dependency changes. Local validation pending.
+
+## V0.2-A1
+- B2 accepted and merged in PR #6 (bd04c36). Reported rAF samples 18.9 / 60.2, modes not independently identified; performance remains open.
+- Six procedural 3D float prototypes, shared scene and projected accessible links, region query for concert placeholders. No new packages. Physical reflection/contact shadows and final clay geometry deferred to A2; mini-pool transition to B. Local build and runtime acceptance pending.
+
+## V0.2-A2
+- A1 local build success (176 modules, 2.52s); six routes and floating appearance reported working. Overhead recognition rejected for refinement.
+- Rebuilt silhouettes/details for six models, softened rounded geometry, contact-shadow approximation, hover/focus feedback. No dependency changes. Build/runtime pending.
+
+## V0.2-B1
+- A2 build verified by user (177 modules, 2.65s); navigation works, return hitch and four toy recognition issues reported.
+- Persist home scene across routes, suspend hidden simulation/render, add mini-pool navigation and GSAP entrance/return. Final art deferred; local runtime pending.
+
+## V0.2-B2
+- B1 user verified persistent canvas [1,true,true] away and [1,true,false] home, and smoother navigation. CSS minifier whitespace warning reported.
+- Replace four approved models, preserve motion and shadows; align sidebar symbols; normalize CSS selector; add destination geometry transition. Local build/visual verification pending.
