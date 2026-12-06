@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { money, regionLabels, sessions, statusLabels, venues } from '../concerts/concertData';
 import type { Concert } from '../concerts/concertData';
@@ -27,6 +28,9 @@ export function ConcertsPage() {
   if (!value || value==='all' || (key==='sort' && value==='date')) next.delete(key); else next.set(key,value);
   return next;
  },{replace:key==='q'});
+ const [draft,setDraft]=useState(filters.keyword);
+ const composing=useRef(false);
+ useEffect(()=>{if(!composing.current)setDraft(filters.keyword);},[filters.keyword]);
  const results = listConcerts(filters);
  return <section className="concert-page">
   <p className="concert-eyebrow">YOUR NEXT STAGE STARTS HERE.</p><h1>Concerts</h1><p>探索你的下一場演唱會</p><Link to="/orders">查看模擬訂單紀錄</Link> · <Link to="/tickets">我的電子票券</Link>
@@ -35,7 +39,7 @@ export function ConcertsPage() {
    <div className="concert-tabs" role="group" aria-label="演唱會分類">
     {([['all','全部'],['western','歐美演唱會'],['asian','日韓演唱會']]).map(([value,label])=><button key={value} type="button" aria-pressed={filters.region===value} onClick={()=>update('region',value)}>{label}</button>)}
    </div>
-   <label className="concert-search">搜尋活動<input type="search" value={filters.keyword} onChange={e=>update('q',e.target.value)} placeholder="搜尋藝人、演唱會或場館"/></label>
+   <label className="concert-search">搜尋活動<input type="search" value={draft} onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={e=>{composing.current=false;const value=e.currentTarget.value;setDraft(value);update('q',value);}} onChange={e=>{const value=e.currentTarget.value;setDraft(value);if(!composing.current)update('q',value);}} placeholder="搜尋藝人、演唱會或場館"/></label>
    <div className="concert-filter-grid">
     <label>場館<select value={filters.venue} onChange={e=>update('venue',e.target.value)}><option value="all">全部場館</option>{venues.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
     <label>日期<select value={filters.month} onChange={e=>update('month',e.target.value)}><option value="all">全部月份</option>{months.map(m=><option key={m} value={m}>{m}</option>)}</select></label>
@@ -43,7 +47,7 @@ export function ConcertsPage() {
     <label>排序<select value={filters.sort} onChange={e=>update('sort',e.target.value)}><option value="date">演出日期</option><option value="price">最低票價</option></select></label>
    </div>
   </div>
-  <div className="concert-results"><span role="status">共 {results.length} 場次</span><button type="button" onClick={()=>setParams({})}>清除篩選</button></div>
+  <div className="concert-results"><span role="status">共 {results.length} 場次</span><button type="button" onClick={()=>{composing.current=false;setDraft('');setParams({});}}>清除篩選</button></div>
   {results.length===0?<div className="concert-empty"><h2>找不到符合條件的演唱會</h2><p>請調整搜尋條件或清除篩選。</p></div>:<div className="concert-grid">
    {results.map(({concert,session,venue})=><article className="concert-card" key={session.id}>
     <Link className="concert-card-link" to={`/concerts/${concert.id}?session=${session.id}`} state={{listSearch:params.toString()}}>
