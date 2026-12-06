@@ -1,3 +1,8 @@
+#ifdef STAGEY_VISUAL
+#define STAGEY_RIM_Y 0.018
+#else
+#define STAGEY_RIM_Y (2.0 / 12.0)
+#endif
 precision highp float;
 
 /**
@@ -379,5 +384,5 @@ void main() {
   gl_FragColor.r *=
     1.0 /
     (1.0 +
-      exp(-200.0 / (1.0 + 10.0 * (t.y - t.x)) * (newPos.y - refractedLight.y * t.y - 2.0 / 12.0)));
+      exp(-200.0 / (1.0 + 10.0 * (t.y - t.x)) * (newPos.y - refractedLight.y * t.y - STAGEY_RIM_Y)));
 }

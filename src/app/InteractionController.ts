@@ -51,6 +51,8 @@ export class InteractionController {
   private lastDragY = 0;
   private lastDrop: THREE.Vector3 | null = null;
   private lastDropTime = -Infinity;
+  private lastHoverTime = -Infinity;
+  private lastHover: THREE.Vector3 | null = null;
   // Flag indicating if user is holding the 'L' key to position the sun/light direction
   private settingLightDirection = false;
 
@@ -174,7 +176,7 @@ export class InteractionController {
         this.lastDrop = point.clone();
         this.lastDropTime = time;
       }
-      water.addDrop(point.x / poolWidth, point.z / poolLength, this.dependencies.scopedKeyboard ? 0.065 : 0.03, this.dependencies.scopedKeyboard ? 0.0045 : 0.01, poolWidth, poolLength);
+      water.addDrop(point.x / poolWidth, point.z / poolLength, this.dependencies.scopedKeyboard ? 0.065 : 0.03, this.dependencies.scopedKeyboard ? 0.007 : 0.01, poolWidth, poolLength);
       if (controls.paused) {
         water.updateNormals(poolWidth, poolLength);
         renderer.updateCaustics(water);
@@ -282,7 +284,21 @@ export class InteractionController {
         return;
       }
     }
-    if (event.pointerId !== this.activePointerId) return;
+    if (event.pointerId !== this.activePointerId) {
+      if (this.dependencies.scopedKeyboard && event.pointerType === 'mouse' && event.buttons === 0 && !this.dependencies.controls.paused && event.timeStamp - this.lastHoverTime >= 65) {
+        this.lastHoverTime = event.timeStamp;
+        const { origin, direction } = this.getRay(event.clientX, event.clientY);
+        if (Math.abs(direction.y) < 0.0001) return;
+        const p = origin.addScaledVector(direction, -origin.y / direction.y);
+        const { controls, water } = this.dependencies;
+        const w = controls.poolWidth, l = controls.poolLength;
+        if (Math.abs(p.x) < w - 0.09 && Math.abs(p.z) < l - 0.09 && (!this.lastHover || this.lastHover.distanceTo(p) > 0.055)) {
+          this.lastHover = p;
+          water.addDrop(p.x / w, p.z / l, 0.055, 0.0025, w, l);
+        }
+      }
+      return;
+    }
     event.preventDefault();
     if (this.mode === InteractionMode.MoveObject || (this.dependencies.scopedKeyboard && this.mode === InteractionMode.AddDrops)) {
       this.pendingMove = { x: event.clientX, y: event.clientY, time: event.timeStamp };

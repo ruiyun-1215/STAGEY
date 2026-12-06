@@ -1,3 +1,8 @@
+#ifdef STAGEY_VISUAL
+#define STAGEY_RIM_Y 0.018
+#else
+#define STAGEY_RIM_Y (2.0 / 12.0)
+#endif
 precision highp float;
 
 /**
@@ -25,7 +30,7 @@ const float IOR_WATER = 1.333;
 
 // Water color tints for light absorption simulation
 #ifdef STAGEY_VISUAL
-const vec3 abovewaterColor = vec3(0.39, 0.80, 0.96);
+const vec3 abovewaterColor = vec3(0.22, 0.68, 1.0);
 #else
 const vec3 abovewaterColor = vec3(0.25, 1.0, 1.25);
 #endif
@@ -427,7 +432,7 @@ vec3 getTorusKnotColor(vec3 point, vec3 center) {
 
 vec3 getWallColor(vec3 point) {
   #ifdef STAGEY_VISUAL
-  float scale = 0.58;
+  float scale = 0.30;
 #else
   float scale = 0.5;
 #endif
@@ -477,7 +482,8 @@ vec3 getWallColor(vec3 point) {
         0.5
     );
     #ifdef STAGEY_VISUAL
-    scale += (0.35 + 0.65 * diffuse) * (0.08 + min(caustic.r * 1.65, 0.95) * mix(0.65, 1.0, caustic.g));
+    float direct = smoothstep(0.025, 0.12, min(poolWidth - abs(point.x - point.y * refractedLight.x / refractedLight.y), poolLength - abs(point.z - point.y * refractedLight.z / refractedLight.y)));
+    scale += diffuse * direct * (0.18 + min(pow(max(caustic.r, 0.0), 1.35) * 2.8, 1.15) * caustic.g);
 #else
     scale += diffuse * caustic.r * 2.0 * caustic.g;
 #endif
@@ -486,7 +492,7 @@ vec3 getWallColor(vec3 point) {
     diffuse *=
       1.0 /
       (1.0 +
-        exp(-200.0 / (1.0 + 10.0 * (t.y - t.x)) * (point.y + refractedLight.y * t.y - 2.0 / 12.0)));
+        exp(-200.0 / (1.0 + 10.0 * (t.y - t.x)) * (point.y + refractedLight.y * t.y - STAGEY_RIM_Y)));
     scale += diffuse * 0.5;
   }
   return wallColor * scale;
@@ -607,7 +613,7 @@ vec3 getSurfaceRayColor(vec3 origin, vec3 ray, vec3 waterColor) {
     vec2 t = intersectRoundedBox(origin, ray, cornerRadius);
     vec3 hit = origin + ray * t.y;
     // Lower part of the walls above the water has tile textures
-    if (hit.y < 2.0 / 12.0) {
+    if (hit.y < STAGEY_RIM_Y) {
       color = getWallColor(hit);
     } else // Upper part gets the sky cubemap and a sun specular glow
     {
@@ -629,8 +635,9 @@ vec2 ambientSlope(vec2 p) {
   vec2 d2 = vec2(-0.38, 0.925);
   vec2 d3 = vec2(0.96, -0.28);
   vec2 d4 = vec2(0.20, 0.98);
-  return -0.024 * d1 * cos(dot(p,d1)*24.0 - visualTime*1.8)
-         -0.020 * d2 * cos(dot(p,d2)*31.0 + visualTime*1.45)
+  p += vec2(sin(p.y*5.0+visualTime*0.5), cos(p.x*4.0-visualTime*0.4))*0.045;
+  return -0.038 * d1 * cos(dot(p,d1)*24.0 - visualTime*1.8)
+         -0.030 * d2 * cos(dot(p,d2)*31.0 + visualTime*1.45)
          -0.013 * d3 * cos(dot(p,d3)*43.0 - visualTime*2.2)
          -0.009 * d4 * cos(dot(p,d4)*57.0 + visualTime*2.7);
 }

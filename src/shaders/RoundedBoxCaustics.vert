@@ -182,8 +182,9 @@ vec2 ambientSlope(vec2 p) {
   vec2 d2 = vec2(-0.38, 0.925);
   vec2 d3 = vec2(0.96, -0.28);
   vec2 d4 = vec2(0.20, 0.98);
-  return -0.024 * d1 * cos(dot(p,d1)*24.0 - visualTime*1.8)
-         -0.020 * d2 * cos(dot(p,d2)*31.0 + visualTime*1.45)
+  p += vec2(sin(p.y*5.0+visualTime*0.5), cos(p.x*4.0-visualTime*0.4))*0.045;
+  return -0.038 * d1 * cos(dot(p,d1)*24.0 - visualTime*1.8)
+         -0.030 * d2 * cos(dot(p,d2)*31.0 + visualTime*1.45)
          -0.013 * d3 * cos(dot(p,d3)*43.0 - visualTime*2.2)
          -0.009 * d4 * cos(dot(p,d4)*57.0 + visualTime*2.7);
 }

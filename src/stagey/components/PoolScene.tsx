@@ -37,7 +37,7 @@ export function PoolScene() {
         </>}
       </div>}
     </div>
-    <p className="stagey-note">V0.1-A2-R · 點擊或拖曳水面產生波紋；泳池取得焦點後可按空白鍵暫停。正式漂浮玩偶將於 V0.2 加入。</p>
+    <p className="stagey-note">V0.1-A3 · 滑鼠掠過、點擊或拖曳水面產生波紋；泳池取得焦點後可按空白鍵暫停。正式漂浮玩偶將於 V0.2 加入。</p>
     <a href={new URL('pool.html', document.baseURI).href} target="_blank" rel="noopener noreferrer">原始泳池測試與作者資訊</a>
   </section>;
 }

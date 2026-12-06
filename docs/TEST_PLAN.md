@@ -71,3 +71,6 @@
 - [ ] Build/dev/preview; centered title/subtitle and whole pool visible on desktop; mobile fit and text contrast; clicking through heading makes ripples.
 - [ ] Seamless interior, tiled exterior, dynamic sunlight and gentle idle waves, interactive ripples, no obvious grid artifacts or shader errors; pause/resume. Homepage test sphere intentionally removed; standalone sphere lift/controls retained.
 - [ ] Compare cold/warm navigation, idle and active ripple responsiveness, canvas 1/0/1, audit, clean status. Performance improvement not measured yet.
+
+## V0.1-A3 pending
+- [ ] build/dev/preview; full-width deck, near-flush water, centered legible title, stronger blue and directional shadows; hover/click/drag, pause, mobile touch; standalone original unchanged; route cycling, audit, clean status. Verify font fallback offline. Record any remaining visual/performance issue for later refinement.

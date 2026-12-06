@@ -27,3 +27,6 @@ R2 geometry accepted by user. Preserve near-invisible coping, white deck, overhe
 
 ### A2-R revised product direction
 Homepage title and subtitle centered over pool; text does not intercept pointer input. Seamless interior (no grout), exterior white tiled deck retained. Directional micro-wave optics plus interactive heightfield ripples. Six original clay toys are surface-floating navigation targets with gentle bob/tilt/drift, partial immersion, shadow and click/keyboard navigation; no arbitrary lifting/sinking required. Standalone retains physics controls. Typography provisional; exact original video not verified in this revision.
+
+### A3 day finish
+Reference video reviewed: deep blue daytime pool, dark centered typography, tiled surroundings, floating navigation. STAGEY uses original branding, optional Funnel Display and Zen Maru Gothic, near-flush water at y=0 with rim y=0.018, full-bleed homepage, bounded mouse-hover ripples. Night palette remains next milestone. No exact reproduction of reference required.

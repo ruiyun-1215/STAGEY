@@ -47,3 +47,6 @@
 ## V0.1-A2-R · 2026-12-06
 - A2 148fac6 local build 175 modules / 5.05s, dev ready 436ms, audit 0. User reports lift regression, flat/grid-like water and stronger lag; requests centered hero and surface-only clickable toys.
 - R removes temporary sphere from homepage (standalone retained), centers HTML hero, uses seamless interior with tiled exterior, replaces periodic drops with directional micro-wave optical normals shared by caustic/surface shaders. Adds interpolated simulation texture where supported, bounded fixed-step updates, DPR cap 1.25, smaller caustic target, avoids repeated empty-target clears, hides underside in fixed overhead view. Local build/WebGL and performance measurement pending.
+
+## V0.1-A3
+- A2-R accepted by user: smoother interaction, reduced grid artifacts, improved water. A3 adds full-bleed home, optional web fonts with fallback, near-flush rim, deeper blue and stronger directional shading, bounded hover ripples. Local build and visual tests pending. Night and toy development next; no measured FPS improvement claimed.

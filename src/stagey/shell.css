@@ -44,3 +44,15 @@ button:focus-visible { outline: 2px solid #4587ac; outline-offset: 3px; }
 main .pool-hero-copy h1 { font-size: clamp(1.7rem, 5.6vw, 5.2rem); font-weight: 750; letter-spacing: -.055em; line-height: 1.05; }
 .pool-hero-copy p { margin: 0; font-size: clamp(.75rem, 1.5vw, 1.15rem); letter-spacing: .045em; }
 @media (max-width: 600px) { .stagey-home .pool-scene { height: auto; aspect-ratio: 1.9 / 1; min-height: 0; } .pool-hero-copy { gap: .2rem; padding: .3rem; } }
+
+/* A3: homepage-only full-bleed pool deck. */
+.stagey-app[data-home="true"] { background-color: #f1f0eb; background-image: linear-gradient(#d9dbd6 1px, transparent 1px), linear-gradient(90deg,#d9dbd6 1px,transparent 1px); background-size: 64px 64px; }
+.stagey-app[data-home="true"] main { max-width: none; padding: 0; }
+.stagey-home .pool-scene { border-radius: 0; height: min(77svh, 850px); }
+.stagey-home .stagey-note, .stagey-home section > a { margin-inline: 1.25rem; }
+.pool-hero-copy { color: #083957; text-shadow: 0 1px 3px #e0faff55; }
+main .pool-hero-copy h1 { font-family: 'Funnel Display', system-ui, sans-serif; font-weight: 700; letter-spacing: -.045em; }
+.pool-hero-copy p { font-family: 'Zen Maru Gothic', system-ui, sans-serif; font-weight: 500; }
+.stagey-app[data-theme="night"][data-home="true"] { background-color: #292d35; background-image: none; }
+.stagey-app[data-theme="night"] .pool-hero-copy { color: #fff; text-shadow: 0 1px 4px #08243b; }
+@media(max-width:600px) { .stagey-home .pool-scene { height: auto; aspect-ratio: 1.9 / 1; } }

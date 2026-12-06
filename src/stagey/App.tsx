@@ -15,7 +15,7 @@ export function App() {
     if (previousPath.current !== pathname) main.current?.focus();
     previousPath.current = pathname;
   }, [pathname, main]);
-  return <div className="stagey-app" data-theme={theme}>
+  return <div className="stagey-app" data-theme={theme} data-home={pathname === "/"}>
     <header className="stagey-header">
       <Link className="brand" to="/">STAGEY.</Link>
       <nav aria-label="主要導覽">

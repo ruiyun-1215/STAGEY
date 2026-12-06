@@ -1,3 +1,4 @@
+import { poolLayout } from '../stagey/config/poolVisualPresets';
 /**
  * @file PoolPass.ts
  * @description Manages rendering the physical pool walls and floor. Uses tile textures and
@@ -88,7 +89,8 @@ export class PoolPass {
         cornerRadius,
         poolWidth,
         poolHeight,
-        poolLength
+        poolLength,
+        this.tileTexture.userData.stageyVisual ? poolLayout.rimY : 2 / 12
       );
 
       if (!this.roundedBoxMaterial) {
