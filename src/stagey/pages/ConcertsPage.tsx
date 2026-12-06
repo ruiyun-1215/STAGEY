@@ -3,6 +3,7 @@ import { money, regionLabels, sessions, statusLabels, venues } from '../concerts
 import type { Concert } from '../concerts/concertData';
 import { getConcert, listConcerts } from '../concerts/concertService';
 import { descriptions, venueNotes, getTicketZones, saleMessages, maxTicketsPerConcert } from '../concerts/concertDetails';
+import { useOrders, reservedCount } from '../concerts/orderStore';
 import './concerts.css';
 
 function Poster({concert}: {concert: Concert}) {
@@ -28,7 +29,7 @@ export function ConcertsPage() {
  },{replace:key==='q'});
  const results = listConcerts(filters);
  return <section className="concert-page">
-  <p className="concert-eyebrow">YOUR NEXT STAGE STARTS HERE.</p><h1>Concerts</h1><p>探索你的下一場演唱會</p>
+  <p className="concert-eyebrow">YOUR NEXT STAGE STARTS HERE.</p><h1>Concerts</h1><p>探索你的下一場演唱會</p><Link to="/orders">查看模擬訂單紀錄</Link>
   <p className="concert-disclaimer">課堂 DEMO：以下藝人、演出、日期、票價與海報為虛構測試資料，非實際售票。</p>
   <div className="concert-filters">
    <div className="concert-tabs" role="group" aria-label="演唱會分類">
@@ -56,6 +57,7 @@ export function ConcertsPage() {
 }
 
 export function ConcertDetailPage() {
+ const orders=useOrders();
  const {id}=useParams();
  const [params,setParams]=useSearchParams();
  const location=useLocation();
@@ -67,7 +69,7 @@ export function ConcertDetailPage() {
  const listSearch=typeof location.state?.listSearch==='string' ? location.state.listSearch : 'region='+detail.concert.region;
  const back='/concerts'+(listSearch?'?'+listSearch:'');
  if (!selected || !venue) return <section className="concert-page"><h1>場次資訊暫不可用</h1><Link to={back}>返回活動列表</Link></section>;
- const zones=getTicketZones(selected);
+ const zones=getTicketZones(selected).map(z=>({...z,available:Math.max(0,z.available-reservedCount(orders,z.id))}));
  const changeSession=(sessionId:string)=>setParams(previous=>{const next=new URLSearchParams(previous);next.set('session',sessionId);return next;},{state:location.state});
  return <section className="concert-page concert-detail">
   <Link to={back}>← 返回演唱會列表</Link>
@@ -81,7 +83,7 @@ export function ConcertDetailPage() {
    <section className="concert-panel"><h2>場館及票區示意</h2><p>{venue.name}</p><p>{venueNotes[venue.id]}</p><div className="concert-zone-map" aria-label="示意票區，非實際座位圖"><div>STAGE 舞台</div>{zones.map(z=><div key={z.id}>{z.label}</div>)}</div><Link to={'/seat-view?'+new URLSearchParams({concert:selected.concertId,session:selected.id,venue:venue.id})}>查看座位視角（功能建置中） →</Link></section>
    <section className="concert-panel"><h2>票價資訊</h2><div className="concert-price-list">{zones.map(z=><div key={z.id}><strong>{z.label}</strong><span>{money(z.price)}</span><small>{selected.status==='on'?(z.available>0?'模擬可售 '+z.available+' 張':'已售完'):statusLabels[selected.status]}</small></div>)}</div><p>每人每活動最多 {maxTicketsPerConcert} 張（模擬規則）。</p></section>
   </div>
-  <section className="concert-panel"><h2>購票須知</h2><ul><li>本系統為課堂展示，不收取真實款項或信用卡資料。</li><li>每活動限購 {maxTicketsPerConcert} 張，跨場次合計；後續交易階段將驗證庫存與限購。</li><li>票區示意不代表真實座位配置，實際場館資訊以官方公告為準。</li><li>官方讓票及退票須符合活動資格與規則，相關流程將於後續版本提供。</li></ul></section>
+  <section className="concert-panel"><h2>購票須知</h2><ul><li>本系統為課堂展示，不收取真實款項或信用卡資料。</li><li>每活動限購 {maxTicketsPerConcert} 張，跨場次合計；模擬訂單建立時再次驗證庫存與限購。</li><li>票區示意不代表真實座位配置，實際場館資訊以官方公告為準。</li><li>官方讓票及退票須符合活動資格與規則，相關流程將於後續版本提供。</li></ul></section>
   <section className="concert-panel concert-purchase" aria-label="購票狀態"><div><strong>{statusLabels[selected.status]}</strong><p role="status">{saleMessages[selected.status]}</p></div>{selected.status==='on'?<Link className="booking-start" to={`/concerts/${detail.concert.id}/booking?session=${selected.id}`}>開始模擬購票 →</Link>:<button type="button" disabled>{statusLabels[selected.status]}</button>}</section>
  </section>;
 }

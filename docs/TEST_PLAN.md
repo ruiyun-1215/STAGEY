@@ -107,3 +107,9 @@
 - [ ] SES001 A/B/C selection, 1/2 tickets totals; no zone or no agreement blocked; existing count 1 + quantity 2 blocked, 2 + 1 blocked.
 - [ ] allow/challenge (complete)/deny/error; edits invalidate previous quote; no order yet; no payment or personal data.
 - [ ] Direct URL sold/soon/ended, mismatched session, missing session and invalid concert blocked; refresh resets selection; day/night, keyboard, pool return, build/preview/audit.
+
+## V0.3-D pending
+- [ ] Create A zone 2 tickets, total 10400; stock 12 to 10; limit blocks another order; reload order.
+- [ ] Failed payment retains hold and allows retry; successful payment terminal; repeat blocked.
+- [ ] Cancel or wait five minutes, stock restored and limit released; expired order cannot pay.
+- [ ] Invalid order ID, day/night, preview, build and audit; reset demo history after testing.

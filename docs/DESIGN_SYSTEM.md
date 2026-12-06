@@ -57,3 +57,6 @@ Detail hero, selectable session buttons, responsive price/venue panels, labelled
 
 ### V0.3-C
 Use shared concert panels and day/night styles for selectable ticket zones, quantity, agreement, explicitly labelled mock verification and quote. Final visual refinement deferred.
+
+### V0.3-D
+Reuse concert panels for order summary, countdown, explicit simulated payment actions, history and reset. No pool/animation visual changes.

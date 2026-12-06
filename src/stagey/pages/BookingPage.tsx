@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { Link,useParams,useSearchParams } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
+import { Link,useParams,useSearchParams,useNavigate } from 'react-router-dom';
 import { money,statusLabels } from '../concerts/concertData';
 import { maxTicketsPerConcert } from '../concerts/concertDetails';
 import { getBookingContext,validateSelection,mockVerify } from '../concerts/bookingService';
 import type { BookingQuote,VerificationDecision } from '../concerts/bookingService';
+import { createOrder, useOrders, usedCount, reservedCount, expireOrders } from '../concerts/orderStore';
 import './concerts.css';
 
 export function BookingPage(){
@@ -14,6 +15,10 @@ export function BookingPage(){
 }
 function BookingForm({concertId,sessionId}:{concertId:string;sessionId:string}){
  const context=getBookingContext(concertId,sessionId);
+ const orders=useOrders();
+ const navigate=useNavigate();
+ const requestId=useRef('');
+ useEffect(()=>{const tick=()=>{try{expireOrders();}catch{/* storage failure handled when creating order */}};tick();const timer=window.setInterval(tick,1000);return()=>window.clearInterval(timer);},[]);
  const [zoneId,setZoneId]=useState('');
  const [quantity,setQuantity]=useState(1);
  const [agreed,setAgreed]=useState(false);
@@ -22,17 +27,19 @@ function BookingForm({concertId,sessionId}:{concertId:string;sessionId:string}){
  const [challenge,setChallenge]=useState(false);
  const [message,setMessage]=useState('');
  const [quote,setQuote]=useState<BookingQuote|null>(null);
- const reset=()=>{setQuote(null);setMessage('');setChallenge(false);};
+ const reset=()=>{requestId.current='';setQuote(null);setMessage('');setChallenge(false);};
  const back='/concerts/'+encodeURIComponent(concertId)+'?session='+encodeURIComponent(sessionId);
  if(!context) return <section className="concert-page"><h1>無效的購票場次</h1><p>活動與場次必須相符。</p><Link to="/concerts">返回演唱會列表</Link></section>;
- const {concert,session,venue,zones}=context;
+ const {concert,session,venue}=context;
+ const zones=context.zones.map(z=>({...z,available:Math.max(0,z.available-reservedCount(orders,z.id))}));
  if(session.status!=='on') return <section className="concert-page"><h1>目前無法購票</h1><p>{concert.artist} · {statusLabels[session.status]}</p><Link to={back}>返回活動詳細頁</Link></section>;
  const zone=zones.find(z=>z.id===zoneId);
- const result=validateSelection({concertId,sessionId,zoneId,ticketType:'standard',quantity},existing);
+ const result=validateSelection({concertId,sessionId,zoneId,ticketType:'standard',quantity},existing+usedCount(orders,concertId));
  function verify(completed=false){
   setQuote(null);
   if(!agreed){setMessage('請先閱讀並同意模擬購票須知。');return;}
   if(!result.ok){setMessage(result.message);return;}
+  if(!zone||quantity>zone.available){setMessage('模擬庫存不足。');return;}
   const response=mockVerify(scenario,completed);
   setMessage(response.message);
   setChallenge(response.decision==='challenge');
@@ -40,8 +47,8 @@ function BookingForm({concertId,sessionId}:{concertId:string;sessionId:string}){
  }
  return <section className="concert-page booking-page">
   <Link to={back}>← 返回活動詳細頁</Link><p className="concert-eyebrow">STAGEY LIVE SERIES</p><h1>模擬購票</h1>
-  <p className="concert-disclaimer">課堂 DEMO · 不收款、不蒐集個人資料。本頁驗證與庫存為前端模擬，尚未建立訂單或保留票券。</p>
-  <section className="concert-panel"><h2>{concert.artist} — {concert.title}</h2><p>{session.date} · {venue.name}</p><p>每活動限購 {maxTicketsPerConcert} 張，跨場次合計。</p></section>
+  <p className="concert-disclaimer">課堂 DEMO · 不收款、不蒐集個人資料。本頁驗證與庫存為前端模擬，訂單與庫存僅在本瀏覽器模擬。</p>
+  <section className="concert-panel"><h2>{concert.artist} — {concert.title}</h2><p>{session.date} · {venue.name}</p><p>每活動限購 {maxTicketsPerConcert} 張，跨場次合計。</p><p>目前 DEMO 訂單已保留或購買：{usedCount(orders,concertId)} 張</p><Link to="/orders">查看模擬訂單紀錄</Link></section>
   <div className="concert-detail-columns">
    <form className="concert-panel booking-form" onSubmit={e=>{e.preventDefault();verify();}}>
     <h2>1. 選擇票區及票種</h2><div role="group" aria-label="票區" className="concert-session-list">{zones.map(z=><button className="concert-session" type="button" key={z.id} disabled={!z.available} aria-pressed={zoneId===z.id} onClick={()=>{setZoneId(z.id);reset();}}><strong>{z.label}</strong><span>{money(z.price)} · 模擬可售 {z.available} 張</span></button>)}</div>
@@ -56,7 +63,7 @@ function BookingForm({concertId,sessionId}:{concertId:string;sessionId:string}){
     {message&&<p role="status">{message}</p>}
    </form>
    <section className="concert-panel"><h2>3. 購票摘要</h2><p>票區：{zone?.label??'尚未選擇'}</p><p>票種：一般全票</p><p>張數：{quantity}</p><p>單價：{zone?money(zone.price):'—'}</p><p>總額：<strong>{zone?money(zone.price*quantity):'—'}</strong></p>
-    {quote?<><p role="status">選票與模擬驗證完成，尚未建立訂單。</p><button type="button" disabled>建立訂單（V0.3-D 開放）</button></>:<p>請先完成選票及驗證。</p>}
+    {quote?<><p role="status">選票與模擬驗證完成，尚未建立訂單。</p><button type="button" onClick={()=>{try{if(!requestId.current)requestId.current='DEMO-'+crypto.randomUUID();const order=createOrder(quote,existing,requestId.current);navigate('/orders/'+order.id);}catch(e){setMessage(e instanceof Error?e.message:'建立訂單失敗。');}}}>建立訂單</button></>:<p>請先完成選票及驗證。</p>}
    </section>
   </div>
  </section>;

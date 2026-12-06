@@ -86,3 +86,7 @@
 ## V0.3-C · 2026-12-06
 - B accepted by user local tests, screenshots show 499a1be, build 2.75s, dev 372ms, matching prices/stock and seat-view URL.
 - Add mock booking form, session/zone/quantity validation, standard ticket quote, simulated existing count and allow/challenge/deny/error verification. No orders, payment, real reservation or security enforcement. Local C acceptance pending.
+
+## V0.3-D
+- C accepted by user report; screenshots confirm build, quote, agreement and limit rejection.
+- Browser-local orders, five-minute holds, success/failure/cancel/expiry, order history and reset. D local acceptance pending.
