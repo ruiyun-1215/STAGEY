@@ -27,3 +27,6 @@ DemoOrder extends BookingQuote with id, status pending/paid/cancelled/expired, c
 
 ## V0.3-E demo tickets
 DemoTicket has id, orderId, concertId, sessionId, venueId, zoneId, ticketType, unitPrice, ordinal, status issued. Derived from paid DemoOrder only; deterministic id orderId + -T01 etc. No independent storage or issuance side effects; removing demo order removes tickets. This is not a signed ticket or admission credential. Text identifier only; real QR encoding, scan verification, ownership, transfer and server persistence deferred.
+
+## V0.4-A seat-view read model
+Client-only schematic venue layout keyed by existing venue ID; A/B/C codes map to session-scoped TicketZone IDs. Query concert/session/venue must agree; zone optional. Prices and availability derived from existing fixtures and local active orders, no independent inventory. No real seat geometry or official view claims. Future floor/seat, camera and photo metadata pending.
