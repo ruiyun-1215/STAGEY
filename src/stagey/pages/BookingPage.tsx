@@ -48,7 +48,7 @@ function BookingForm({concertId,sessionId}:{concertId:string;sessionId:string}){
  return <section className="concert-page booking-page">
   <Link to={back}>← 返回活動詳細頁</Link><p className="concert-eyebrow">STAGEY LIVE SERIES</p><h1>模擬購票</h1>
   <p className="concert-disclaimer">課堂 DEMO · 不收款、不蒐集個人資料。本頁驗證與庫存為前端模擬，訂單與庫存僅在本瀏覽器模擬。</p>
-  <section className="concert-panel"><h2>{concert.artist} — {concert.title}</h2><p>{session.date} · {venue.name}</p><p>每活動限購 {maxTicketsPerConcert} 張，跨場次合計。</p><p>目前 DEMO 訂單已保留或購買：{usedCount(orders,concertId)} 張</p><Link to="/orders">查看模擬訂單紀錄</Link></section>
+  <section className="concert-panel"><h2>{concert.artist} — {concert.title}</h2><p>{session.date} · {venue.name}</p><p>每活動限購 {maxTicketsPerConcert} 張，跨場次合計。</p><p>會員 A 目前有效持有或保留：{usedCount(orders,concertId)} 張</p><Link to="/orders">查看模擬訂單紀錄</Link></section>
   <div className="concert-detail-columns">
    <form className="concert-panel booking-form" onSubmit={e=>{e.preventDefault();verify();}}>
     <h2>1. 選擇票區及票種</h2><div role="group" aria-label="票區" className="concert-session-list">{zones.map(z=><button className="concert-session" type="button" key={z.id} disabled={!z.available} aria-pressed={zoneId===z.id} onClick={()=>{setZoneId(z.id);reset();}}><strong>{z.label}</strong><span>{money(z.price)} · 模擬可售 {z.available} 張</span></button>)}</div>
@@ -56,7 +56,7 @@ function BookingForm({concertId,sessionId}:{concertId:string;sessionId:string}){
     <label>張數<select value={quantity} onChange={e=>{setQuantity(Number(e.target.value));reset();}}><option value={1}>1 張</option><option value={2}>2 張</option></select></label>
     <h2>2. 模擬驗證</h2>
     <label>測試情境（非真實防黃牛）<select value={scenario} onChange={e=>{setScenario(e.target.value as VerificationDecision);reset();}}><option value="allow">通過</option><option value="challenge">需要額外驗證</option><option value="deny">拒絕</option><option value="error">服務異常</option></select></label>
-    <label>模擬已持有本活動票券（跨場次）<select value={existing} onChange={e=>{setExisting(Number(e.target.value));reset();}}>{[0,1,2].map(n=><option key={n} value={n}>{n} 張</option>)}</select></label>
+    <label>額外模擬持票數（不含上述既有訂單）<select value={existing} onChange={e=>{setExisting(Number(e.target.value));reset();}}>{[0,1,2].map(n=><option key={n} value={n}>{n} 張</option>)}</select></label>
     <label className="booking-agreement"><input type="checkbox" checked={agreed} onChange={e=>{setAgreed(e.target.checked);reset();}}/>我了解這是模擬購票，並同意限購規則。</label>
     <button type="submit">確認選票並驗證</button>
     {challenge&&<button type="button" onClick={()=>verify(true)}>完成額外模擬驗證</button>}

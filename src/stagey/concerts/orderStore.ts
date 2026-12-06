@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { getBookingContext, validateSelection } from './bookingService';
+import { maxTicketsPerConcert } from './concertDetails';
 import type { BookingQuote } from './bookingService';
 import { refundDeadline, ticketIdFor, DEMO_OWNER_ID, DEMO_OTHER_ID } from '../exchange/exchangeRules';
 export type OrderStatus='pending'|'paid'|'cancelled'|'expired';
@@ -74,7 +75,7 @@ export function purchaseRelease(releaseId:string,memberId:string,verified:boolea
  const context=getBookingContext(source.concertId,source.sessionId);
  const now=Date.now();
  if(!context||context.session.status==='ended'||now>=refundDeadline(context.session.date))throw new Error('已超過釋票購買期限。');
- if(usedCount(orders,source.concertId,memberId)>=2)throw new Error('超過每活動限購 2 張（跨場次合計）。');
+ if(usedCount(orders,source.concertId,memberId)>=maxTicketsPerConcert)throw new Error('超過每活動限購 2 張（跨場次合計）。');
  if(!paymentSuccess)throw new Error('模擬付款失敗，釋票仍可購買。');
  const order:DemoOrder={concertId:source.concertId,sessionId:source.sessionId,zoneId:source.zoneId,venueId:source.venueId,ticketType:source.ticketType,quantity:1,unitPrice:source.unitPrice,total:source.unitPrice,currency:'TWD',id:'DEMO-'+crypto.randomUUID(),ownerId:memberId,releaseSourceId:releaseId,status:'paid',createdAt:now,expiresAt:now,paymentAttempts:1,lastPayment:'success'};
  publish([...orders,order]);return order;
