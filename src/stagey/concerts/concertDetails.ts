@@ -25,7 +25,7 @@ export function getTicketZones(session: EventSession): TicketZone[] {
  ];
 }
 export const saleMessages: Record<SaleStatus,string> = {
- on:'此場次開放模擬購票；下一階段將啟用選票流程。',
+ on:'此場次開放模擬選票及驗證。',
  soon:'此場次尚未開賣，暫不可購票。',
  sold:'此場次已售完，暫不可購票。',
  ended:'此場次已結束，不可購票。'

@@ -18,3 +18,6 @@ Client-only fixtures and synchronous service; no actual HTTP API. Concert, Venue
 
 ## V0.3-B mock detail extension
 TicketZone has stable session-scoped id, label, integer TWD price, available count; generated fixtures only, zero available outside on status. Max 2 per concert across sessions is a proposed demo rule, not enforced until transaction implementation. Seat-view links carry concert, session and venue IDs; destination implementation pending. Server must validate IDs and inventory independently.
+
+## V0.3-C mock booking
+BookingSelection: concertId/sessionId/zoneId/ticketType (standard)/quantity. BookingQuote adds unitPrice/total/currency TWD/venueId, derived from fixtures. validateSelection checks association, status, quantity, inventory and combined limit using explicitly simulated existingCount. mockVerify supports allow/challenge/deny/error only as selectable classroom scenarios; challenge completion is illustrative. No server enforcement, holds, persistent counts or orders yet. Real service must independently validate all fields and implement atomic reservation and identity.

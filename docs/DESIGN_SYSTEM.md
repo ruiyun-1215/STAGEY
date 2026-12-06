@@ -54,3 +54,6 @@ Keep persistent pool and mini navigation. Concert listing uses responsive poster
 
 ### V0.3-B
 Detail hero, selectable session buttons, responsive price/venue panels, labelled schematic stage/zone layout (not real seating), status-specific disabled purchase control. Preserve prior list query on return. No final artwork changes.
+
+### V0.3-C
+Use shared concert panels and day/night styles for selectable ticket zones, quantity, agreement, explicitly labelled mock verification and quote. Final visual refinement deferred.

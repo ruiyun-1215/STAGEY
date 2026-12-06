@@ -82,6 +82,6 @@ export function ConcertDetailPage() {
    <section className="concert-panel"><h2>票價資訊</h2><div className="concert-price-list">{zones.map(z=><div key={z.id}><strong>{z.label}</strong><span>{money(z.price)}</span><small>{selected.status==='on'?(z.available>0?'模擬可售 '+z.available+' 張':'已售完'):statusLabels[selected.status]}</small></div>)}</div><p>每人每活動最多 {maxTicketsPerConcert} 張（模擬規則）。</p></section>
   </div>
   <section className="concert-panel"><h2>購票須知</h2><ul><li>本系統為課堂展示，不收取真實款項或信用卡資料。</li><li>每活動限購 {maxTicketsPerConcert} 張，跨場次合計；後續交易階段將驗證庫存與限購。</li><li>票區示意不代表真實座位配置，實際場館資訊以官方公告為準。</li><li>官方讓票及退票須符合活動資格與規則，相關流程將於後續版本提供。</li></ul></section>
-  <section className="concert-panel concert-purchase" aria-label="購票狀態"><div><strong>{statusLabels[selected.status]}</strong><p role="status">{saleMessages[selected.status]}</p></div><button type="button" disabled>{selected.status==='on'?'模擬購票（下一階段開放）':statusLabels[selected.status]}</button></section>
+  <section className="concert-panel concert-purchase" aria-label="購票狀態"><div><strong>{statusLabels[selected.status]}</strong><p role="status">{saleMessages[selected.status]}</p></div>{selected.status==='on'?<Link className="booking-start" to={`/concerts/${detail.concert.id}/booking?session=${selected.id}`}>開始模擬購票 →</Link>:<button type="button" disabled>{statusLabels[selected.status]}</button>}</section>
  </section>;
 }

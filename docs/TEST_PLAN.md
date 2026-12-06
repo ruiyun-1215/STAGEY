@@ -102,3 +102,8 @@
 - [ ] LUMINA SES001/SES008 switch updates date, status, A/B/C price and mock stock; invalid or mismatched session falls back within same concert; direct detail refresh and invalid concert ID.
 - [ ] Search/filter -> detail -> switch session -> return retains original filters; browser back/forward; header highlights concert detail; typing does not replay entrance animation.
 - [ ] Seat-view link carries concert/session/venue IDs (destination remains placeholder); purchase disabled in all statuses with accurate message; no actual payment. Day/night, mobile, keyboard, pool return, build/dev/preview/audit.
+
+## V0.3-C pending
+- [ ] SES001 A/B/C selection, 1/2 tickets totals; no zone or no agreement blocked; existing count 1 + quantity 2 blocked, 2 + 1 blocked.
+- [ ] allow/challenge (complete)/deny/error; edits invalidate previous quote; no order yet; no payment or personal data.
+- [ ] Direct URL sold/soon/ended, mismatched session, missing session and invalid concert blocked; refresh resets selection; day/night, keyboard, pool return, build/preview/audit.

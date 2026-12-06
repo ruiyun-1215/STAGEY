@@ -6,6 +6,7 @@ import { toyEntries } from './scene/FloatingToys';
 import { usePoolTransition } from './animations/usePoolTransition';
 import { FeaturePage, NotFoundPage } from './pages/FeaturePage';
 import { ConcertsPage, ConcertDetailPage } from './pages/ConcertsPage';
+import { BookingPage } from './pages/BookingPage';
 import { usePageEntrance } from './animations/usePageEntrance';
 
 export function App() {
@@ -38,6 +39,7 @@ export function App() {
         <Route path="/" element={null} />
         <Route path="/concerts" element={<ConcertsPage />} />
         <Route path="/concerts/:id" element={<ConcertDetailPage />} />
+        <Route path="/concerts/:id/booking" element={<BookingPage />} />
         {pages.filter(page => page.path !== '/' && page.path !== '/concerts').map(page => <Route key={page.path} path={page.path} element={<FeaturePage title={page.title} description={page.description} />} />)}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

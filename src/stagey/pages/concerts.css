@@ -56,3 +56,8 @@
 .concert-purchase { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
 .concert-purchase p { margin:.3rem 0 0; }
 @media(max-width:1000px){.concert-detail-hero,.concert-detail-columns{grid-template-columns:1fr;}}
+
+.booking-start { display:inline-block; background:#145a83; color:white!important; border-radius:.6rem; padding:.7rem 1rem; text-decoration:none; }
+.booking-form { display:grid; gap:.8rem; }
+.booking-form .booking-agreement { display:flex; align-items:center; gap:.6rem; }
+.booking-form .booking-agreement input { width:auto; flex-shrink:0; }
