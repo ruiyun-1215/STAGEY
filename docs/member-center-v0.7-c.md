@@ -1,0 +1,2 @@
+# V0.7-C
+Member-scoped claim history and pickup notices reuse ClaimHistory and claimStore. New photos receive memberId; legacy photos retain unknown ownership and existing moderation/gallery. No migration or reset; same five-photo browser limit. Photo status is read from existing records; no new notification type. Global identity remains D. Test A/B, read state, photo submission/moderation, legacy preservation, navigation, reload and build. No real auth/backend. Visual and pool performance work deferred.
