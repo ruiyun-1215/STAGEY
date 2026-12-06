@@ -7,7 +7,7 @@ export function releasePool(orders:DemoOrder[],now=Date.now()){
   const order=orders.find(o=>o.id===ticket.orderId);
   const refund=order?.refunds?.find(r=>r.ticketId===ticket.id);
   const context=getBookingContext(ticket.concertId,ticket.sessionId);
-  if(!refund||!context||context.session.status==='ended'||now>=refundDeadline(context.session.date))return [];
+  if(!refund||orders.some(o=>o.releaseSourceId==='RELEASE-'+ticket.id)||!context||context.session.status==='ended'||now>=refundDeadline(context.session.date))return [];
   return [{id:'RELEASE-'+ticket.id,ticket,refund,context,status:'available' as const}];
  });
 }

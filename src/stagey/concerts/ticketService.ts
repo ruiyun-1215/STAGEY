@@ -10,7 +10,7 @@ export function ticketsForOrder(order:DemoOrder):DemoTicket[]{
  return Array.from({length:order.quantity},(_,i)=>({
   id:ticketIdFor(order.id,i+1),orderId:order.id,concertId:order.concertId,
   sessionId:order.sessionId,venueId:order.venueId,zoneId:order.zoneId,ticketType:order.ticketType,
-  unitPrice:order.unitPrice,ordinal:i+1,ownerId:DEMO_OWNER_ID,status:order.refunds?.some(r=>r.ticketId===ticketIdFor(order.id,i+1))?'refunded':'issued'
+  unitPrice:order.unitPrice,ordinal:i+1,ownerId:order.ownerId??DEMO_OWNER_ID,status:order.refunds?.some(r=>r.ticketId===ticketIdFor(order.id,i+1))?'refunded':'issued'
  }));
 }
 export function listTickets(orders:DemoOrder[]):DemoTicket[]{
