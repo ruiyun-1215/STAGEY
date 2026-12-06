@@ -90,3 +90,7 @@
 ## V0.3-D
 - C accepted by user report; screenshots confirm build, quote, agreement and limit rejection.
 - Browser-local orders, five-minute holds, success/failure/cancel/expiry, order history and reset. D local acceptance pending.
+
+## V0.3-E
+- D accepted by user report; screenshots confirm pending, paid, cancelled, expired and successful build.
+- Derive stable individual demo tickets from paid orders, add ticket list/detail and order links; use fixture inventory source directly. E local acceptance pending.

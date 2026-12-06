@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { validateSelection } from './bookingService';
+import { getBookingContext, validateSelection } from './bookingService';
 import type { BookingQuote } from './bookingService';
 export type OrderStatus='pending'|'paid'|'cancelled'|'expired';
 export interface DemoOrder extends BookingQuote { id:string; status:OrderStatus; createdAt:number; expiresAt:number; paymentAttempts:number; lastPayment:'none'|'failed'|'success' }
@@ -25,11 +25,8 @@ export function createOrder(quote:BookingQuote,simulatedExisting:number,requestI
  const result=validateSelection(quote,usedCount(orders,quote.concertId)+simulatedExisting);
  if(!result.ok)throw new Error(result.message);
  const checked=result.quote;
- const stock=validateSelection({...checked,quantity:1});
- if(!stock.ok)throw new Error(stock.message);
- // Fixture stock is checked separately from the per-user limit.
  const {zoneId}=checked;
- const base=zoneId.endsWith('-A')?12:zoneId.endsWith('-B')?24:40;
+ const base=getBookingContext(checked.concertId,checked.sessionId)?.zones.find(z=>z.id===zoneId)?.available??0;
  if(reservedCount(orders,zoneId)+checked.quantity>base)throw new Error('模擬庫存不足。');
  const now=Date.now();
  const order:DemoOrder={...checked,id:requestId,status:'pending',createdAt:now,expiresAt:now+5*60*1000,paymentAttempts:0,lastPayment:'none'};

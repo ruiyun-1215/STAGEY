@@ -24,3 +24,6 @@ BookingSelection: concertId/sessionId/zoneId/ticketType (standard)/quantity. Boo
 
 ## V0.3-D browser-local order model
 DemoOrder extends BookingQuote with id, status pending/paid/cancelled/expired, createdAt/expiresAt epoch milliseconds, paymentAttempts and lastPayment. Holds last five minutes. Pending and paid consume fixture stock and demo user limit. Failure retains hold; cancel/expiry releases; paid is terminal. Single-tab localStorage mock only, not a multi-user atomic inventory or trustworthy authorization system. Simulated existing count is an additional test input, not an identity. No real payment or personal data. Server transaction, idempotency and authentication still required.
+
+## V0.3-E demo tickets
+DemoTicket has id, orderId, concertId, sessionId, venueId, zoneId, ticketType, unitPrice, ordinal, status issued. Derived from paid DemoOrder only; deterministic id orderId + -T01 etc. No independent storage or issuance side effects; removing demo order removes tickets. This is not a signed ticket or admission credential. Text identifier only; real QR encoding, scan verification, ownership, transfer and server persistence deferred.

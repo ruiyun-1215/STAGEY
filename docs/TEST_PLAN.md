@@ -113,3 +113,9 @@
 - [ ] Failed payment retains hold and allows retry; successful payment terminal; repeat blocked.
 - [ ] Cancel or wait five minutes, stock restored and limit released; expired order cannot pay.
 - [ ] Invalid order ID, day/night, preview, build and audit; reset demo history after testing.
+
+## V0.3-E pending
+- [ ] Empty tickets list; pending/failed/cancelled/expired orders issue zero tickets.
+- [ ] Pay two-ticket order: exactly two distinct stable IDs; one-ticket order adds one; refresh and navigate without duplicates.
+- [ ] Ticket detail matches paid order; direct invalid ID safe; clear demo orders removes associated tickets.
+- [ ] Existing paid D order automatically appears; day/night, preview, build, audit and pool regression.

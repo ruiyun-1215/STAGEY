@@ -60,3 +60,6 @@ Use shared concert panels and day/night styles for selectable ticket zones, quan
 
 ### V0.3-D
 Reuse concert panels for order summary, countdown, explicit simulated payment actions, history and reset. No pool/animation visual changes.
+
+### V0.3-E
+Reuse concert panels for ticket list and details. Explicit demo labels and text identifiers; no imitation QR. Preserve pool and navigation visuals.

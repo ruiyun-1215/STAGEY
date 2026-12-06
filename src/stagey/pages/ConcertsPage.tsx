@@ -29,7 +29,7 @@ export function ConcertsPage() {
  },{replace:key==='q'});
  const results = listConcerts(filters);
  return <section className="concert-page">
-  <p className="concert-eyebrow">YOUR NEXT STAGE STARTS HERE.</p><h1>Concerts</h1><p>探索你的下一場演唱會</p><Link to="/orders">查看模擬訂單紀錄</Link>
+  <p className="concert-eyebrow">YOUR NEXT STAGE STARTS HERE.</p><h1>Concerts</h1><p>探索你的下一場演唱會</p><Link to="/orders">查看模擬訂單紀錄</Link> · <Link to="/tickets">我的電子票券</Link>
   <p className="concert-disclaimer">課堂 DEMO：以下藝人、演出、日期、票價與海報為虛構測試資料，非實際售票。</p>
   <div className="concert-filters">
    <div className="concert-tabs" role="group" aria-label="演唱會分類">
