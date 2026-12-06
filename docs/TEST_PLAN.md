@@ -86,3 +86,6 @@
 
 ## V0.2-A2 pending
 - [ ] Identify each toy from overhead without reading labels; inspect day/night, no overlap with title or pool edge, visible soft contact shadow, hover/focus emphasis, six routes, pause, standalone, build/preview, FPS comparison. Verify no GPU/console regressions. Physical reflections and transition deferred.
+
+## V0.2-B1 pending
+- [ ] Build/dev/preview; same canvas reference home → feature → home, no hidden simulation draw, all six mini links including regions, browser back/forward, direct deep link, theme changes while away, mobile navigation, keyboard focus, reduced motion, audit. Compare return hitch and FPS; no claim of full seamless FLIP yet.

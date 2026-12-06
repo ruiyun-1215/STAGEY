@@ -42,3 +42,6 @@ Following latest six-entry navigation proposal: western microphone, Asian lights
 
 ### V0.2-A2 overhead model revision
 A1 build and navigation accepted by user; screenshot revealed unreadable overhead silhouettes. Re-sculpt all six prototypes in XZ plane with visible top-facing features, rounded geometry, individual yaw and no generic oval base (duck uses a ring). Add inexpensive procedural contact-shadow approximation and hover emphasis. Keep shared camera, routes and center title. True water refraction/reflection for multiple objects remains pending; contact shadows are surface overlays, not physically projected floor shadows. Final appearance requires local acceptance. GSAP mini-pool transition still V0.2-B.
+
+### V0.2-B1
+A2 technical acceptance; final artwork not accepted. Proposed redesign: pink headphones, lavender heart lightstick, mint camera, orange-white lifebuoy; retain tickets and duck. Defer artwork, aliasing and tactile polish to V0.9 or dedicated asset pass. B1 keeps homepage canvas mounted, hides/suspends it on feature routes, uses lightweight CSS mini-pool navigation and GSAP entrance/return. Not a continuous same-object FLIP transition; refine in B2 if needed. No second WebGL context. Keep original full scene camera and routes.

@@ -1,20 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { pages } from './router/routes';
-import { HomePage } from './pages/HomePage';
+import { PoolScene } from './components/PoolScene';
+import { toyEntries } from './scene/FloatingToys';
+import { usePoolTransition } from './animations/usePoolTransition';
 import { FeaturePage, NotFoundPage } from './pages/FeaturePage';
 import { usePageEntrance } from './animations/usePageEntrance';
 
 export function App() {
-  const { pathname } = useLocation();
-  const main = usePageEntrance(pathname);
+  const { pathname, search } = useLocation();
+  const home = pathname === '/';
+  const main = usePageEntrance(pathname + search);
+  const transition = usePoolTransition(home);
   const previousPath = useRef(pathname);
   const [theme, setTheme] = useState<'day' | 'night'>('day');
   useEffect(() => {
     document.title = (pages.find(page => page.path === pathname)?.title ?? '找不到頁面') + ' | STAGEY';
-    if (previousPath.current !== pathname) main.current?.focus();
+    if (previousPath.current !== pathname) { if (home) document.querySelector<HTMLElement>('.persistent-pool h1')?.focus({preventScroll:true}); else main.current?.focus({preventScroll:true}); window.scrollTo(0,0); }
     previousPath.current = pathname;
-  }, [pathname, main]);
+  }, [pathname, main, home]);
   return <div className="stagey-app" data-theme={theme} data-home={pathname === "/"}>
     <header className="stagey-header">
       <Link className="brand" to="/">STAGEY.</Link>
@@ -25,13 +29,17 @@ export function App() {
         {theme === 'day' ? '夜間介面' : '日間介面'}
       </button>
     </header>
-    <main id="stagey-main" tabIndex={-1} ref={main}>
+    <div className="stagey-workspace" data-home={home} ref={transition}>
+      <div className="stagey-home persistent-pool" hidden={!home} inert={!home}><PoolScene theme={theme} active={home} /></div>
+      {!home && <aside className="mini-pool" aria-label="泳池功能導覽"><Link className="mini-home" to="/">← 泳池首頁</Link><div className="mini-water">{toyEntries.map((toy,i)=><NavLink key={toy.path} to={toy.path} end className={({isActive})=>`mini-entry${isActive && (pathname !== "/concerts" || toy.path === pathname+search) ? " selected" : ""}`}><span className="mini-icon" aria-hidden="true" style={{backgroundColor:"#"+toy.color.toString(16).padStart(6,"0")}}>{["🎙","✿","◉","🎟","▣","🐤"][i]}</span><span>{toy.label}</span></NavLink>)}</div></aside>}
+      <main id="stagey-main" tabIndex={-1} ref={main} hidden={home}>
       <Routes>
-        <Route path="/" element={<HomePage theme={theme} />} />
+        <Route path="/" element={null} />
         {pages.filter(page => page.path !== '/').map(page => <Route key={page.path} path={page.path} element={<FeaturePage title={page.title} description={page.description} />} />)}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </main>
+    </div>
     <footer>STAGEY · 系統分析與設計課堂 DEMO · 非拓元官方服務</footer>
   </div>;
 }

@@ -36,6 +36,12 @@ export class WaterApp {
   private stageyTiles?: THREE.Texture;
   private deck?: ReturnType<typeof createPoolDeck>;
   private frame = 0;
+  private active = true;
+  setActive(active: boolean) {
+    this.active = active;
+    if (!active) this.toys?.setHover(-1);
+    if (active && this.controls && !this.disposed) { this.previousTime = performance.now(); this.resize(); }
+  }
   private observer?: ResizeObserver;
   private lastWidth = 0;
   private lastHeight = 0;
@@ -342,7 +348,7 @@ export class WaterApp {
    */
   private animate = (time: number) => {
     if (this.disposed) return;
-    if (this.host && document.hidden) {
+    if (this.host && (!this.active || document.hidden)) {
       this.previousTime = time;
       this.frame = requestAnimationFrame(this.animate);
       return;
@@ -414,6 +420,7 @@ export class WaterApp {
    * Runs sequentially through all WebGL passes (Refraction maps, Caustics maps, Pool walls, Water boundaries).
    */
   private draw = () => {
+    if (this.host && !this.active) return;
     this.interaction.preparePausedDraw();
     this.cameraController.apply(this.camera);
     const poolWidth = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolWidth;
@@ -444,7 +451,7 @@ export class WaterApp {
    * Desktop: canvas and info panel side by side. Mobile: info panel floats on top.
    */
   private resize = () => {
-    if (this.disposed) return;
+    if (this.disposed || (this.host && (!this.active || !this.host.clientWidth || !this.host.clientHeight))) return;
     const help = document.getElementById('help')!;
     const isMobile = window.matchMedia('(max-width: 600px)').matches;
 

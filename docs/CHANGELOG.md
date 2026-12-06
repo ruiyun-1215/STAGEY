@@ -66,3 +66,7 @@
 ## V0.2-A2
 - A1 local build success (176 modules, 2.52s); six routes and floating appearance reported working. Overhead recognition rejected for refinement.
 - Rebuilt silhouettes/details for six models, softened rounded geometry, contact-shadow approximation, hover/focus feedback. No dependency changes. Build/runtime pending.
+
+## V0.2-B1
+- A2 build verified by user (177 modules, 2.65s); navigation works, return hitch and four toy recognition issues reported.
+- Persist home scene across routes, suspend hidden simulation/render, add mini-pool navigation and GSAP entrance/return. Final art deferred; local runtime pending.
