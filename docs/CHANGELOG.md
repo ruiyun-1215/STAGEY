@@ -43,3 +43,7 @@
 ## V0.1-A2 · 2026-12-06
 - R2 1cdf388 local build 175 modules / 3.99s, Vite ready 540ms. User accepts geometry, rim, water color and lift/ripple improvements; reports mild initial Preview navigation lag improving on repeated navigation. Performance remains open, cause not established.
 - A2 adds low-amplitude periodic heightfield disturbances, daylight sun direction, bounded caustic gain and simulated-normal sun highlights. Reduces R2 flat brightness and slightly adjusts tint. No geometry, package or route changes. STAGEY only; local build and WebGL validation pending.
+
+## V0.1-A2-R · 2026-12-06
+- A2 148fac6 local build 175 modules / 5.05s, dev ready 436ms, audit 0. User reports lift regression, flat/grid-like water and stronger lag; requests centered hero and surface-only clickable toys.
+- R removes temporary sphere from homepage (standalone retained), centers HTML hero, uses seamless interior with tiled exterior, replaces periodic drops with directional micro-wave optical normals shared by caustic/surface shaders. Adds interpolated simulation texture where supported, bounded fixed-step updates, DPR cap 1.25, smaller caustic target, avoids repeated empty-target clears, hides underside in fixed overhead view. Local build/WebGL and performance measurement pending.

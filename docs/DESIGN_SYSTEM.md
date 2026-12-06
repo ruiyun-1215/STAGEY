@@ -24,3 +24,6 @@ Nearly invisible coping (0.012 world units), matching deck color; preserve white
 
 ### A2 daylight refinement
 R2 geometry accepted by user. Preserve near-invisible coping, white deck, overhead camera and interaction. Daylight should exhibit subtle continuous motion even without input, visible refracted tile detail, natural light focusing and soft sunlight glints; avoid uniform neon cyan and clipped highlights. A2 parameters provisional, actual rendering acceptance pending.
+
+### A2-R revised product direction
+Homepage title and subtitle centered over pool; text does not intercept pointer input. Seamless interior (no grout), exterior white tiled deck retained. Directional micro-wave optics plus interactive heightfield ripples. Six original clay toys are surface-floating navigation targets with gentle bob/tilt/drift, partial immersion, shadow and click/keyboard navigation; no arbitrary lifting/sinking required. Standalone retains physics controls. Typography provisional; exact original video not verified in this revision.

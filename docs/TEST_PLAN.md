@@ -66,3 +66,8 @@
 - [ ] build/dev/preview; observe idle water for 15 seconds, verify subtle moving caustics rather than repeated strong drops; click/drag and Shift-lift/release still work.
 - [ ] pause freezes animation; resume without accumulated burst; tiles remain visible, no blown-out highlights, geometry unchanged, original pool.html unchanged.
 - [ ] route cycling, canvas 1/0/1, no iframe, console, audit, clean status; record cold/warm navigation lag separately (not a resolved performance issue).
+
+## V0.1-A2-R (pending)
+- [ ] Build/dev/preview; centered title/subtitle and whole pool visible on desktop; mobile fit and text contrast; clicking through heading makes ripples.
+- [ ] Seamless interior, tiled exterior, dynamic sunlight and gentle idle waves, interactive ripples, no obvious grid artifacts or shader errors; pause/resume. Homepage test sphere intentionally removed; standalone sphere lift/controls retained.
+- [ ] Compare cold/warm navigation, idle and active ripple responsiveness, canvas 1/0/1, audit, clean status. Performance improvement not measured yet.
