@@ -1,3 +1,4 @@
+import { useDemoMember } from '../member/demoMember';
 import { useState, useRef, useEffect } from 'react';
 import { Link,useParams,useSearchParams,useNavigate } from 'react-router-dom';
 import { money,statusLabels } from '../concerts/concertData';
@@ -11,9 +12,10 @@ export function BookingPage(){
  const {id}=useParams();
  const [params]=useSearchParams();
  const sessionId=params.get('session')??'';
- return <BookingForm key={(id??'')+':'+sessionId} concertId={id??''} sessionId={sessionId}/>;
+ const member=useDemoMember();
+ return <BookingForm key={(id??'')+':'+sessionId+':'+member} concertId={id??''} sessionId={sessionId} member={member}/>;
 }
-function BookingForm({concertId,sessionId}:{concertId:string;sessionId:string}){
+function BookingForm({concertId,sessionId,member}:{concertId:string;sessionId:string;member:string}){
  const context=getBookingContext(concertId,sessionId);
  const orders=useOrders();
  const navigate=useNavigate();
@@ -34,7 +36,7 @@ function BookingForm({concertId,sessionId}:{concertId:string;sessionId:string}){
  const zones=context.zones.map(z=>({...z,available:Math.max(0,z.available-reservedCount(orders,z.id))}));
  if(session.status!=='on') return <section className="concert-page"><h1>目前無法購票</h1><p>{concert.artist} · {statusLabels[session.status]}</p><Link to={back}>返回活動詳細頁</Link></section>;
  const zone=zones.find(z=>z.id===zoneId);
- const result=validateSelection({concertId,sessionId,zoneId,ticketType:'standard',quantity},existing+usedCount(orders,concertId));
+ const result=validateSelection({concertId,sessionId,zoneId,ticketType:'standard',quantity},existing+usedCount(orders,concertId,member));
  function verify(completed=false){
   setQuote(null);
   if(!agreed){setMessage('請先閱讀並同意模擬購票須知。');return;}
@@ -48,7 +50,7 @@ function BookingForm({concertId,sessionId}:{concertId:string;sessionId:string}){
  return <section className="concert-page booking-page">
   <Link to={back}>← 返回活動詳細頁</Link><p className="concert-eyebrow">STAGEY LIVE SERIES</p><h1>模擬購票</h1>
   <p className="concert-disclaimer">課堂 DEMO · 不收款、不蒐集個人資料。本頁驗證與庫存為前端模擬，訂單與庫存僅在本瀏覽器模擬。</p>
-  <section className="concert-panel"><h2>{concert.artist} — {concert.title}</h2><p>{session.date} · {venue.name}</p><p>每活動限購 {maxTicketsPerConcert} 張，跨場次合計。</p><p>會員 A 目前有效持有或保留：{usedCount(orders,concertId)} 張</p><Link to="/orders">查看模擬訂單紀錄</Link></section>
+  <section className="concert-panel"><h2>{concert.artist} — {concert.title}</h2><p>{session.date} · {venue.name}</p><p>每活動限購 {maxTicketsPerConcert} 張，跨場次合計。</p><p>{member} 目前有效持有或保留：{usedCount(orders,concertId,member)} 張</p><Link to="/orders">查看模擬訂單紀錄</Link></section>
   <div className="concert-detail-columns">
    <form className="concert-panel booking-form" onSubmit={e=>{e.preventDefault();verify();}}>
     <h2>1. 選擇票區及票種</h2><div role="group" aria-label="票區" className="concert-session-list">{zones.map(z=><button className="concert-session" type="button" key={z.id} disabled={!z.available} aria-pressed={zoneId===z.id} onClick={()=>{setZoneId(z.id);reset();}}><strong>{z.label}</strong><span>{money(z.price)} · 模擬可售 {z.available} 張</span></button>)}</div>
@@ -63,7 +65,7 @@ function BookingForm({concertId,sessionId}:{concertId:string;sessionId:string}){
     {message&&<p role="status">{message}</p>}
    </form>
    <section className="concert-panel"><h2>3. 購票摘要</h2><p>票區：{zone?.label??'尚未選擇'}</p><p>票種：一般全票</p><p>張數：{quantity}</p><p>單價：{zone?money(zone.price):'—'}</p><p>總額：<strong>{zone?money(zone.price*quantity):'—'}</strong></p>
-    {quote?<><p role="status">選票與模擬驗證完成，尚未建立訂單。</p><button type="button" onClick={()=>{try{if(!requestId.current)requestId.current='DEMO-'+crypto.randomUUID();const order=createOrder(quote,existing,requestId.current);navigate('/orders/'+order.id);}catch(e){setMessage(e instanceof Error?e.message:'建立訂單失敗。');}}}>建立訂單</button></>:<p>請先完成選票及驗證。</p>}
+    {quote?<><p role="status">選票與模擬驗證完成，尚未建立訂單。</p><button type="button" onClick={()=>{try{if(!requestId.current)requestId.current='DEMO-'+crypto.randomUUID();const order=createOrder(quote,existing,requestId.current,member);navigate('/orders/'+order.id);}catch(e){setMessage(e instanceof Error?e.message:'建立訂單失敗。');}}}>建立訂單</button></>:<p>請先完成選票及驗證。</p>}
    </section>
   </div>
  </section>;
