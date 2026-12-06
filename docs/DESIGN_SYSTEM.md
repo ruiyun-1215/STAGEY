@@ -36,3 +36,6 @@ Use same overhead camera, near-flush water, seamless interior and interaction as
 
 ### B2 integration
 Day/night geometry and approved palette remain unchanged. Theme transition 550ms, reversible without remounting, reduced-motion preference honored. Canvas deck remains tiled; outside canvas use solid matching surround to avoid conflicting grid scales (continuous tile alignment deferred). Embedded pixel ratio cap 1.0 is a performance tradeoff; standalone unaffected. Water edge grid artifacts deferred to later optical polish.
+
+### V0.2-A1 prototype
+Following latest six-entry navigation proposal: western microphone, Asian lightstick, binoculars, tickets, chest, duck/member. These are provisional geometry; earlier headphones, camera, rescue ring, fan cloud and guide mascot concepts remain recorded and must be reconciled before final art, not silently removed. Keep center title, two rows, shared canvas, bounded bob/tilt, keyboard links. Existing GSAP entrance retained. V0.2-B target: clicked object feedback, pool shrinks into desktop vertical mini navigation, content expands/fades in, reduced-motion fallback; no simultaneous heavy venue/pool rendering. Original video not re-inspected this round.

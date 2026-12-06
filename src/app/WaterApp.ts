@@ -7,6 +7,7 @@ import { Water } from '../Water';
 import { InteractionController } from './InteractionController';
 import { loadSceneAssets } from './LoadSceneAssets';
 import { SimulationControls } from './SimulationControls';
+import { FloatingToys } from '../stagey/scene/FloatingToys';
 import { poolLayout, daylightOptics } from '../stagey/config/poolVisualPresets';
 import { createPoolRim, createPoolTiles, createPoolDeck } from '../stagey/scene/PoolArchitecture';
 
@@ -39,6 +40,7 @@ export class WaterApp {
   private lastWidth = 0;
   private lastHeight = 0;
   private visualTime = 0;
+  private toys?: FloatingToys;
   private nightMix = 0;
   private themeFrom = 0;
   private themeTarget = 0;
@@ -79,7 +81,7 @@ export class WaterApp {
   private simulationDebt = 0;
   private assets?: Awaited<ReturnType<typeof loadSceneAssets>>;
   private readonly events = new AbortController();
-  constructor(private readonly host?: HTMLElement, private readonly onError?: (error: unknown) => void) {}
+  constructor(private readonly host?: HTMLElement, private readonly onError?: (error: unknown) => void, private readonly onToyPosition?: (i:number,x:number,y:number)=>void) {}
 
   /**
    * Initializes the application.
@@ -259,6 +261,8 @@ export class WaterApp {
       this.rim = createPoolRim();
       this.deck = createPoolDeck();
       this.scene.add(this.rim, this.deck);
+      this.toys = new FloatingToys();
+      this.scene.add(this.toys.root);
       this.cameraController.setStageyView(poolLayout.pitch, poolLayout.yaw);
     }
 
@@ -429,7 +433,9 @@ export class WaterApp {
     // CausticsPass uses a black clear color for its offscreen target.
     // Restore the intended display clear color only before the final scene.
     if (this.host) this.webglRenderer.setClearColor(this.clearColor.copy(this.dayClear).lerp(this.nightClear, this.nightMix), 1);
+    this.toys?.update(this.visualTime, this.nightMix);
     this.webglRenderer.render(this.scene, this.camera);
+    if(this.onToyPosition) this.toys?.project(this.camera, this.onToyPosition);
   };
 
   /**
@@ -507,6 +513,7 @@ export class WaterApp {
         object.dispose();
       }
     });
+    this.toys?.dispose();
     this.rim?.geometry.dispose();
     this.rim?.material.dispose();
     this.stageyTiles?.dispose();

@@ -80,3 +80,6 @@
 
 ## V0.1-B2 pending
 - [ ] Build/dev/preview; smooth reversible day/night including quick repeated toggles, paused mode, reduced-motion preference; same canvas identity; unchanged water interaction and geometry; navigation away/back retains selected theme; no mismatched exterior CSS grid; compare perceived performance and record FPS if available; standalone pool unchanged; audit and clean status. Upper water-edge grid and exact full-page tile alignment deferred; do not claim measured GPU improvement without data.
+
+## V0.2-A1 pending
+- [ ] Build, dev, preview; six objects visible, two concert regions and four other routes correct, keyboard links, back navigation, day/night same canvas, pause freezes bobbing, water interaction outside targets, mobile labels, standalone pool unchanged, audit and clean status. Check FPS again with same viewport. Final water contact/shadows/reflection and mini-pool animation not acceptance requirements for A1.

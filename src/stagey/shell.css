@@ -71,3 +71,11 @@ main .pool-hero-copy h1 { font-family: 'Funnel Display', system-ui, sans-serif; 
 .pool-hero-copy { z-index: 1; }
 .pool-status { z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .stagey-app, .stagey-header, .pool-hero-copy, .stagey-note, footer, .stagey-header a, .stagey-app .pool-scene::after { transition: none; } }
+
+/* A1 projected accessible hit targets; no second canvas. */
+.toy-links { position:absolute; inset:0; pointer-events:none; z-index:2; }
+.toy-links[hidden] { display:none; }
+.toy-link { position:absolute; transform:translate(-50%,-50%); width:clamp(44px,10vw,120px); height:clamp(44px,9vw,105px); display:flex; align-items:flex-end; justify-content:center; pointer-events:auto; text-decoration:none; }
+.toy-link span { white-space:nowrap; font-size:clamp(.65rem,1.1vw,.85rem); font-weight:700; background:#f8fbffed; color:#15394c; border-radius:999px; padding:.12rem .5rem; box-shadow:0 2px 6px #07324b33; transform:translateY(35%); }
+.toy-link:hover span,.toy-link:focus-visible span { background:#fff; outline:2px solid #4aa7d2; }
+@media(max-width:600px){main .pool-hero-copy h1{font-size:clamp(1.1rem,5vw,1.7rem)} .pool-hero-copy p{font-size:.65rem} .toy-link span{font-size:.6rem;padding:.05rem .2rem}}
