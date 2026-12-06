@@ -50,3 +50,7 @@
 
 ## V0.1-A3
 - A2-R accepted by user: smoother interaction, reduced grid artifacts, improved water. A3 adds full-bleed home, optional web fonts with fallback, near-flush rim, deeper blue and stronger directional shading, bounded hover ripples. Local build and visual tests pending. Night and toy development next; no measured FPS improvement claimed.
+
+## V0.1-B1
+- A3 8281271 accepted as daylight baseline; local build 4.22s, 175 modules, dev ready 444ms. User reports tile seams and renewed navigation/animation lag; both remain open.
+- B1 connects React theme to existing WaterApp, adds night water color and analytic perimeter glow, dark deck/rim and warm CSS ambient accents. Same canvas, geometry and simulation; no added packages. Local build/WebGL and performance tests pending.

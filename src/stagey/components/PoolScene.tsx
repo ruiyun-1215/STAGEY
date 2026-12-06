@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { WaterApp } from '../../app/WaterApp';
 
-export function PoolScene() {
+export function PoolScene({ theme }: { theme: 'day' | 'night' }) {
+  const appRef = useRef<WaterApp | null>(null);
+  const themeRef = useRef(theme);
+  useEffect(() => { themeRef.current = theme; appRef.current?.setTheme(theme); }, [theme]);
   const host = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -18,10 +21,12 @@ export function PoolScene() {
     void import('../../app/WaterApp').then(async ({ WaterApp }) => {
       if (cancelled || !host.current) return;
       app = new WaterApp(host.current, fail);
+      appRef.current = app;
       await app.init();
+      if (!cancelled) app.setTheme(themeRef.current);
       if (!cancelled) setStatus(current => current === 'error' ? current : 'ready');
     }).catch(fail);
-    return () => { cancelled = true; app?.dispose(); };
+    return () => { cancelled = true; app?.dispose(); appRef.current = null; };
   }, [attempt]);
   return <section aria-label="泳池場景">
     <div className="pool-scene">
@@ -37,7 +42,7 @@ export function PoolScene() {
         </>}
       </div>}
     </div>
-    <p className="stagey-note">V0.1-A3 · 滑鼠掠過、點擊或拖曳水面產生波紋；泳池取得焦點後可按空白鍵暫停。正式漂浮玩偶將於 V0.2 加入。</p>
+    <p className="stagey-note">V0.1-B1 · 滑鼠掠過、點擊或拖曳水面產生波紋；泳池取得焦點後可按空白鍵暫停。正式漂浮玩偶將於 V0.2 加入。</p>
     <a href={new URL('pool.html', document.baseURI).href} target="_blank" rel="noopener noreferrer">原始泳池測試與作者資訊</a>
   </section>;
 }

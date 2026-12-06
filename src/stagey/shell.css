@@ -56,3 +56,8 @@ main .pool-hero-copy h1 { font-family: 'Funnel Display', system-ui, sans-serif; 
 .stagey-app[data-theme="night"][data-home="true"] { background-color: #292d35; background-image: none; }
 .stagey-app[data-theme="night"] .pool-hero-copy { color: #fff; text-shadow: 0 1px 4px #08243b; }
 @media(max-width:600px) { .stagey-home .pool-scene { height: auto; aspect-ratio: 1.9 / 1; } }
+
+/* B1: night deck and warm ambient poolside accents, without extra WebGL lights. */
+.stagey-app[data-theme="night"][data-home="true"] .pool-scene { background: #343b43; }
+.stagey-app[data-theme="night"] .pool-scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 4% 12%, #ffc47833, transparent 13%), radial-gradient(ellipse at 96% 88%, #ffc47833, transparent 13%); }
+.stagey-app[data-theme="night"] .pool-hero-copy { z-index: 1; color: #f1f8ff; text-shadow: 0 2px 9px #061927; }

@@ -39,6 +39,16 @@ export class WaterApp {
   private lastWidth = 0;
   private lastHeight = 0;
   private visualTime = 0;
+  private night = false;
+  setTheme(theme: 'day' | 'night') {
+    this.night = theme === 'night';
+    if (!this.host || this.disposed || !this.deck || !this.rim || !this.interaction) return;
+    this.deck.material.color.setHex(this.night ? 0x555c64 : 0xffffff);
+    this.rim.material.color.setHex(this.night ? 0x526c7c : poolLayout.rim);
+    const material = this.renderer.getWaterMesh().material as THREE.ShaderMaterial;
+    material.uniforms.nightMix.value = this.night ? 1 : 0;
+    if (this.controls.paused) this.draw();
+  }
   private simulationDebt = 0;
   private assets?: Awaited<ReturnType<typeof loadSceneAssets>>;
   private readonly events = new AbortController();
@@ -388,7 +398,7 @@ export class WaterApp {
     // 5. Draw final composited scene on screen
     // CausticsPass uses a black clear color for its offscreen target.
     // Restore the intended display clear color only before the final scene.
-    if (this.host) this.webglRenderer.setClearColor(poolLayout.background, 1);
+    if (this.host) this.webglRenderer.setClearColor(this.night ? 0x343b43 : poolLayout.background, 1);
     this.webglRenderer.render(this.scene, this.camera);
   };
 

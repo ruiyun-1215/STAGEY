@@ -629,6 +629,7 @@ vec3 getSurfaceRayColor(vec3 origin, vec3 ray, vec3 waterColor) {
 
 #ifdef STAGEY_VISUAL
 uniform float visualTime;
+uniform float nightMix;
 // Directional micro-wave slopes in world coordinates, shared by optical passes.
 vec2 ambientSlope(vec2 p) {
   vec2 d1 = vec2(0.80, 0.60);
@@ -729,7 +730,17 @@ void main() {
   float alignment = max(0.0, dot(reflectedRay, light));
   float sunlight = 0.022 * pow(alignment, 48.0) + 0.055 * pow(alignment, 240.0);
   vec3 daylight = mix(refractedColor, reflectedColor, fresnel);
-  gl_FragColor = vec4(daylight + sunlight * vec3(1.0, 0.96, 0.86), 1.0);
+  vec3 dayColor = daylight + sunlight * vec3(1.0, 0.96, 0.86);
+  // Night uses the same refracted ray and animated normals, not a second scene.
+  vec2 edge = vec2(poolWidth, poolLength) - abs(vPosition.xz);
+  float edgeDist = min(edge.x, edge.y);
+  float perimeter = exp(-max(edgeDist, 0.0) * 15.0);
+  float glow = exp(-max(edgeDist, 0.0) * 3.8);
+  float shimmer = 0.55 + 0.45 * clamp(daylight.b, 0.0, 1.0);
+  vec3 nightColor = daylight * vec3(0.20, 0.43, 0.58) + vec3(0.008, 0.027, 0.055);
+  nightColor += vec3(0.025, 0.25, 0.35) * glow * shimmer;
+  nightColor += vec3(0.07, 0.42, 0.55) * perimeter * shimmer;
+  gl_FragColor = vec4(mix(dayColor, nightColor, nightMix), 1.0);
 #else
   gl_FragColor = vec4(mix(refractedColor, reflectedColor, fresnel), 1.0);
 #endif

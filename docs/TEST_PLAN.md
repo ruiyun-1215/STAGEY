@@ -74,3 +74,6 @@
 
 ## V0.1-A3 pending
 - [ ] build/dev/preview; full-width deck, near-flush water, centered legible title, stronger blue and directional shadows; hover/click/drag, pause, mobile touch; standalone original unchanged; route cycling, audit, clean status. Verify font fallback offline. Record any remaining visual/performance issue for later refinement.
+
+## V0.1-B1 pending
+- [ ] Build/dev/preview; toggle day/night repeatedly, same canvas, geometry, water movement and interaction, legible text, no shader errors; theme retained when navigating away and back; paused theme switch redraws; standalone unchanged; audit and clean status. Compare performance with A3; tile seam remains open.

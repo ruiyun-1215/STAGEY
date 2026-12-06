@@ -30,3 +30,6 @@ Homepage title and subtitle centered over pool; text does not intercept pointer 
 
 ### A3 day finish
 Reference video reviewed: deep blue daytime pool, dark centered typography, tiled surroundings, floating navigation. STAGEY uses original branding, optional Funnel Display and Zen Maru Gothic, near-flush water at y=0 with rim y=0.018, full-bleed homepage, bounded mouse-hover ripples. Night palette remains next milestone. No exact reproduction of reference required.
+
+### B1 night scene
+Use same overhead camera, near-flush water, seamless interior and interaction as day. Dark blue water, cyan perimeter glow, charcoal deck and restrained warm corner ambient accents. Initial glow is shader-based, not physical underwater fixtures. Keep heading legible. Theme changes do not remount canvas. A3 tile seam and performance remain open for refinement.

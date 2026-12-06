@@ -27,7 +27,7 @@ export function App() {
     </header>
     <main id="stagey-main" tabIndex={-1} ref={main}>
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<HomePage theme={theme} />} />
         {pages.filter(page => page.path !== '/').map(page => <Route key={page.path} path={page.path} element={<FeaturePage title={page.title} description={page.description} />} />)}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

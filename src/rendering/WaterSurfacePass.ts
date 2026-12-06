@@ -231,6 +231,7 @@ export class WaterSurfacePass {
         viewProjectionMatrix: { value: new THREE.Matrix4() },
         reflectionViewProjectionMatrix: { value: new THREE.Matrix4() },
         visualTime: { value: 0 },
+        nightMix: { value: 0 },
         water: { value: null },
         sky: { value: cubemap },
         eye: { value: new THREE.Vector3() },
