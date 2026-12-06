@@ -7,3 +7,5 @@
 @media(max-width:640px){.seat-filters{grid-template-columns:1fr}}
 
 .arena-preview{display:grid;gap:.8rem;margin-top:1rem}.arena-preview label{max-width:18rem}.arena-canvas{width:100%;height:clamp(250px,44vw,480px);overflow:hidden;border-radius:.6rem;background:#162436}.arena-canvas canvas{display:block;width:100%;height:100%;touch-action:none}.arena-canvas[hidden]{display:none}
+
+.seat-photo-grid,.seat-photo-review{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem;margin:1rem 0}.seat-photos article{border:1px solid var(--concert-line);padding:.75rem;border-radius:.6rem;overflow-wrap:anywhere}.seat-photos article img{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#162436;border-radius:.4rem;margin-bottom:.5rem}.seat-photo-review>p{grid-column:1/-1}

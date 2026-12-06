@@ -129,3 +129,6 @@
 ## V0.4-B pending
 - [ ] Taipei Arena opt-in preview; overview drag/zoom and reset; first-person A/B/C and left/center/right visibly differ; no seat inventory change.
 - [ ] Other venues remain 2D; switch back, close/reopen, navigate away/back, resize, day/night, WebGL failure fallback; no repeated canvas or console errors. Build/dev/preview/audit and existing pool/booking/ticket regression.
+
+## V0.4-C pending
+- [ ] DAYBREAK SES007 A/B/C upload own nonpersonal raster test image, consent required; future session blocked, invalid format/oversize rejected; pending not public, approve appears in matching gallery, reject remains hidden, delete removes, reload persists; venue/zone/session filter isolation; storage cap and storage failure handled; day/night, mobile, build/dev/preview/audit and pool/3D/booking regression.

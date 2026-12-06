@@ -33,3 +33,6 @@ Client-only schematic venue layout keyed by existing venue ID; A/B/C codes map t
 
 ## V0.4-B schematic 3D
 Taipei Arena only, procedural illustrative geometry, zone and lateral sample position mapped to synthetic camera coordinates. No real Seat ID, measured dimensions, exact sightline, asset or photo claim. Other venues retain 2D. No new API or inventory mutation.
+
+## V0.4-C local photo prototype
+Local key stagey-seat-photos-v1; photo ID, venue/session/zone, raster JPEG data, note, pending/approved/rejected. Ended session only; 5 MB input, JPEG re-encode at max 1200px, five records maximum. No backend upload, official photo claims, actual authentication, or cross-user moderation; future API must enforce ownership, access and privacy checks.

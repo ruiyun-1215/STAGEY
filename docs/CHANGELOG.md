@@ -102,3 +102,7 @@
 ## V0.4-B
 - A accepted by user; screenshots confirm 6298f50, 191 modules / 3.29s, dev 337ms, day/night map and LUMINA A price 5200 / remaining 10. Focus outline and existing chunk warning retained for polish.
 - Opt-in lazy-loaded Taipei Arena schematic Three.js model, instanced seats, overview orbit/zoom, A/B/C and left/center/right simulated eye positions, reset, demand rendering and cleanup. Other venues remain 2D. No precise real seating or photography. Local build/WebGL acceptance pending.
+
+## V0.4-C
+- B hotfix b4e3daa accepted by user; build 193 modules / 2.70s; overview, first-person and canvas [1,1,true] screenshots. Console async message source unverified.
+- Add browser-local photo gallery by venue/zone/session, ended-session submission, raster re-encoding, consent, five-record storage cap, simulated approve/reject/delete. No actual official photos, upload server, verified ownership or role authorization. Local acceptance pending.
