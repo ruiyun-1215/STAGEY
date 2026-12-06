@@ -125,3 +125,7 @@
 - [ ] A/B/C map and buttons stay synchronized, keyboard Enter/Space, refresh/back/forward; no session means no prices.
 - [ ] LUMINA SES001/SES008 detail links and ticket links carry correct venue/session/zone; prices 5200/3800/2800 vs 5400/4000/3000, sold stock zero; paid/pending orders reduce stock and expired holds restore it.
 - [ ] Invalid/mismatched URL context safe, no unrelated prices; day/night, narrow viewport, build/dev/preview/audit, pool and booking regression. 3D and photos deferred.
+
+## V0.4-B pending
+- [ ] Taipei Arena opt-in preview; overview drag/zoom and reset; first-person A/B/C and left/center/right visibly differ; no seat inventory change.
+- [ ] Other venues remain 2D; switch back, close/reopen, navigate away/back, resize, day/night, WebGL failure fallback; no repeated canvas or console errors. Build/dev/preview/audit and existing pool/booking/ticket regression.

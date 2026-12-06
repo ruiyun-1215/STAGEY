@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { concerts, sessions, venues, money, statusLabels } from '../concerts/concertData';
 import { getTicketZones, venueNotes } from '../concerts/concertDetails';
@@ -7,9 +7,12 @@ import { layouts, resolveSeatContext, seatZones } from '../seats/seatData';
 import './concerts.css';
 import './seatView.css';
 
+const ArenaPreview = lazy(() => import('../seats/ArenaPreview'));
+
 export function SeatViewPage(){
  const [params,setParams]=useSearchParams();
  const orders=useOrders();
+ const [show3D,setShow3D]=useState(false);
  const [now,setNow]=useState(Date.now);
  useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),1000);return()=>window.clearInterval(timer);},[]);
  const {venue,session,concert,zone,invalid,invalidZone}=resolveSeatContext(params);
@@ -37,9 +40,9 @@ export function SeatViewPage(){
  </svg>
  <div className="seat-zone-buttons" role="group" aria-label="票區選擇">{seatZones.map(z=><button key={z.id} type="button" aria-pressed={zone.id===z.id} onClick={()=>selectZone(z.id)}>{z.id} 區 · {z.label}</button>)}</div>
  </section>
- <section className="concert-panel"><h2>{zone.id} 區 · {zone.label}</h2><p>示意距離：{zone.distance}</p><p>{zone.note}</p><p>虛擬 3D 視角將於 V0.4-B 加入；照片功能於 V0.4-C 加入。</p>
+ <section className="concert-panel"><h2>{zone.id} 區 · {zone.label}</h2><p>示意距離：{zone.distance}</p><p>{zone.note}</p><p>下方可開啟虛擬 3D 視角；照片功能於 V0.4-C 加入。</p>
  {session&&concert&&ticketZone?<><h2>{concert.artist} · {session.date}</h2><p>售票狀態：{statusLabels[session.status]}</p><p>單價：<strong>{money(ticketZone.price)}</strong></p><p>模擬可售：{available} 張</p><Link to={'/concerts/'+concert.id+'?session='+session.id}>返回活動詳細頁 →</Link></>:<p>請選擇演出場次以查看對應票價及模擬庫存。</p>}
  </section>
- </div><Link to="/concerts">探索演唱會 →</Link>
+ </div><section className="concert-panel"><h2>虛擬 3D 觀演視角</h2><p>臺北小巨蛋優先原型；其餘場館暫提供 2D 示意。3D 內容為原創示意模型，非實景、非精確座號或官方配置。</p>{venue.id==='tpe-arena'?<><button type="button" aria-expanded={show3D} onClick={()=>setShow3D(v=>!v)}>{show3D?'關閉 3D 預覽':'開啟 3D 預覽'}</button>{show3D&&<Suspense fallback={<p role="status">載入 3D 模型…</p>}><ArenaPreview zone={zone.id}/></Suspense>}</>:<p>此場館的 3D 模型尚未建立；請使用上方座位圖。</p>}</section><Link to="/concerts">探索演唱會 →</Link>
  </section>;
 }

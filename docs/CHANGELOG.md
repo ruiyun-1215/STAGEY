@@ -98,3 +98,7 @@
 ## V0.4-A
 - V0.3-E user reports acceptance; build screenshot confirms b05b23c, 188 modules / 2.71s. PR #8 merged at 2b6cac8.
 - Add four distinct schematic venue outlines, keyboard-accessible A/B/C zone map, validated venue/session context, existing fixture prices and local order-derived availability, links from concert details and demo tickets. Taipei Arena default. No actual seat coordinates, 3D, photos or booking changes. Local acceptance pending.
+
+## V0.4-B
+- A accepted by user; screenshots confirm 6298f50, 191 modules / 3.29s, dev 337ms, day/night map and LUMINA A price 5200 / remaining 10. Focus outline and existing chunk warning retained for polish.
+- Opt-in lazy-loaded Taipei Arena schematic Three.js model, instanced seats, overview orbit/zoom, A/B/C and left/center/right simulated eye positions, reset, demand rendering and cleanup. Other venues remain 2D. No precise real seating or photography. Local build/WebGL acceptance pending.
