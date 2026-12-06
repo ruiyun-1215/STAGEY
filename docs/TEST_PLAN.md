@@ -92,3 +92,30 @@
 
 ## V0.2-B2 pending
 - [ ] Build without CSS syntax warning; verify four new silhouettes day/night, tickets/duck unchanged, hover, contact shadow, all routes and sidebar symbols; verify return canvas identity, rapid navigation, reduced motion, mobile, preview, original pool.html and audit. Confirm animation does not obscure navigation or content; if problematic fall back to B1 entrance. Final art remains deferred.
+
+## V0.3-A (pending)
+- [ ] Build/dev/preview, western and asian toy links prefilter correctly (3 western concerts / 4 sessions; 4 asian concerts / 4 sessions); header all shows 8 sessions.
+- [ ] Search LUMINA yields 2 sessions, venue/date/status combinations, price ascending, empty result, reset, refresh and browser history; four statuses visible across fixtures.
+- [ ] Detail direct URL, selected session, invalid ID, disabled purchase, day/night contrast, narrow viewport, keyboard, homepage return and original pool.html, audit and clean status.
+
+## V0.3-B pending
+- [ ] LUMINA SES001/SES008 switch updates date, status, A/B/C price and mock stock; invalid or mismatched session falls back within same concert; direct detail refresh and invalid concert ID.
+- [ ] Search/filter -> detail -> switch session -> return retains original filters; browser back/forward; header highlights concert detail; typing does not replay entrance animation.
+- [ ] Seat-view link carries concert/session/venue IDs (destination remains placeholder); purchase disabled in all statuses with accurate message; no actual payment. Day/night, mobile, keyboard, pool return, build/dev/preview/audit.
+
+## V0.3-C pending
+- [ ] SES001 A/B/C selection, 1/2 tickets totals; no zone or no agreement blocked; existing count 1 + quantity 2 blocked, 2 + 1 blocked.
+- [ ] allow/challenge (complete)/deny/error; edits invalidate previous quote; no order yet; no payment or personal data.
+- [ ] Direct URL sold/soon/ended, mismatched session, missing session and invalid concert blocked; refresh resets selection; day/night, keyboard, pool return, build/preview/audit.
+
+## V0.3-D pending
+- [ ] Create A zone 2 tickets, total 10400; stock 12 to 10; limit blocks another order; reload order.
+- [ ] Failed payment retains hold and allows retry; successful payment terminal; repeat blocked.
+- [ ] Cancel or wait five minutes, stock restored and limit released; expired order cannot pay.
+- [ ] Invalid order ID, day/night, preview, build and audit; reset demo history after testing.
+
+## V0.3-E pending
+- [ ] Empty tickets list; pending/failed/cancelled/expired orders issue zero tickets.
+- [ ] Pay two-ticket order: exactly two distinct stable IDs; one-ticket order adds one; refresh and navigate without duplicates.
+- [ ] Ticket detail matches paid order; direct invalid ID safe; clear demo orders removes associated tickets.
+- [ ] Existing paid D order automatically appears; day/night, preview, build, audit and pool regression.

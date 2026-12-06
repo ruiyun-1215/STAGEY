@@ -12,3 +12,18 @@ React前端透過服務層向後端提出請求；Supabase及後端部署暫定�
 decision: allow / challenge / deny / error。服務異常不得默默跳過驗證；提供清楚重試與人工處理方向。判斷細節留後端，避免公開敏感資訊。模擬結果不得宣稱正式防護。
 ## 共通
 JSON、穩定ID、ISO日期、TWD整數金額；統一錯誤碼及HTTP狀態，交易使用冪等與資料庫鎖/約束。認證、授權、RLS、稽核、最少資料；秘密只在伺服器，.env.example僅占位。實際schema、API版本、驗證規格及錯誤格式於實作前確認。
+
+## V0.3-A mock read model
+Client-only fixtures and synchronous service; no actual HTTP API. Concert, Venue and EventSession use stable IDs; ISO calendar date and integer TWD minimum price. Listing returns one row per session with joined concert/venue. Region western/asian; status on/soon/sold/ended are explicit fictional fixture values, not live availability. Query filters region, keyword, venue ID, month, status, sort. Detail uses concert ID and optional session ID. Future server adapter and timestamps/availability validation pending.
+
+## V0.3-B mock detail extension
+TicketZone has stable session-scoped id, label, integer TWD price, available count; generated fixtures only, zero available outside on status. Max 2 per concert across sessions is a proposed demo rule, not enforced until transaction implementation. Seat-view links carry concert, session and venue IDs; destination implementation pending. Server must validate IDs and inventory independently.
+
+## V0.3-C mock booking
+BookingSelection: concertId/sessionId/zoneId/ticketType (standard)/quantity. BookingQuote adds unitPrice/total/currency TWD/venueId, derived from fixtures. validateSelection checks association, status, quantity, inventory and combined limit using explicitly simulated existingCount. mockVerify supports allow/challenge/deny/error only as selectable classroom scenarios; challenge completion is illustrative. No server enforcement, holds, persistent counts or orders yet. Real service must independently validate all fields and implement atomic reservation and identity.
+
+## V0.3-D browser-local order model
+DemoOrder extends BookingQuote with id, status pending/paid/cancelled/expired, createdAt/expiresAt epoch milliseconds, paymentAttempts and lastPayment. Holds last five minutes. Pending and paid consume fixture stock and demo user limit. Failure retains hold; cancel/expiry releases; paid is terminal. Single-tab localStorage mock only, not a multi-user atomic inventory or trustworthy authorization system. Simulated existing count is an additional test input, not an identity. No real payment or personal data. Server transaction, idempotency and authentication still required.
+
+## V0.3-E demo tickets
+DemoTicket has id, orderId, concertId, sessionId, venueId, zoneId, ticketType, unitPrice, ordinal, status issued. Derived from paid DemoOrder only; deterministic id orderId + -T01 etc. No independent storage or issuance side effects; removing demo order removes tickets. This is not a signed ticket or admission credential. Text identifier only; real QR encoding, scan verification, ownership, transfer and server persistence deferred.

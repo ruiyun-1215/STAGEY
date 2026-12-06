@@ -74,3 +74,23 @@
 ## V0.2-B2
 - B1 user verified persistent canvas [1,true,true] away and [1,true,false] home, and smoother navigation. CSS minifier whitespace warning reported.
 - Replace four approved models, preserve motion and shadows; align sidebar symbols; normalize CSS selector; add destination geometry transition. Local build/visual verification pending.
+
+## V0.3-A · 2026-12-06
+- V0.2-B2 local build 2.44s, 177 modules; user accepted models and canvas identity; PR #7 merged at 2900b50. Transition polish remains open.
+- Add fictional concert/venue/session fixtures, pure listing service, region/query/venue/month/status filters, sorting, responsive cards and preliminary ID detail route. One card per session. No new dependencies or actual sales. Local build/runtime pending.
+
+## V0.3-B · 2026-12-06
+- A local build confirmed 181 modules, 2.80s, dev 369ms; user reports functional tests passed, screenshots confirm day/night, 8 sessions, LUMINA 2, selected detail. Bundle warning remains.
+- Add fictional descriptions, session selection, per-session ticket zone IDs/prices/stock, venue notes, schematic zone layout, seat-view context link, purchase rules and status messages. Purchase disabled until C. Preserve list filters on return; avoid entrance animation on query changes. Local build/runtime pending.
+
+## V0.3-C · 2026-12-06
+- B accepted by user local tests, screenshots show 499a1be, build 2.75s, dev 372ms, matching prices/stock and seat-view URL.
+- Add mock booking form, session/zone/quantity validation, standard ticket quote, simulated existing count and allow/challenge/deny/error verification. No orders, payment, real reservation or security enforcement. Local C acceptance pending.
+
+## V0.3-D
+- C accepted by user report; screenshots confirm build, quote, agreement and limit rejection.
+- Browser-local orders, five-minute holds, success/failure/cancel/expiry, order history and reset. D local acceptance pending.
+
+## V0.3-E
+- D accepted by user report; screenshots confirm pending, paid, cancelled, expired and successful build.
+- Derive stable individual demo tickets from paid orders, add ticket list/detail and order links; use fixture inventory source directly. E local acceptance pending.

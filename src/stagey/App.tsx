@@ -5,17 +5,21 @@ import { PoolScene } from './components/PoolScene';
 import { toyEntries } from './scene/FloatingToys';
 import { usePoolTransition } from './animations/usePoolTransition';
 import { FeaturePage, NotFoundPage } from './pages/FeaturePage';
+import { ConcertsPage, ConcertDetailPage } from './pages/ConcertsPage';
+import { TicketsPage } from './pages/TicketsPage';
+import { OrderPage } from './pages/OrderPage';
+import { BookingPage } from './pages/BookingPage';
 import { usePageEntrance } from './animations/usePageEntrance';
 
 export function App() {
   const { pathname, search } = useLocation();
   const home = pathname === '/';
-  const main = usePageEntrance(pathname + search);
+  const main = usePageEntrance(pathname);
   const transition = usePoolTransition(home);
   const previousPath = useRef(pathname);
   const [theme, setTheme] = useState<'day' | 'night'>('day');
   useEffect(() => {
-    document.title = (pages.find(page => page.path === pathname)?.title ?? '找不到頁面') + ' | STAGEY';
+    document.title = (pages.find(page => page.path === pathname)?.title ?? (pathname.startsWith('/tickets') ? 'Demo Tickets' : pathname.startsWith('/orders') ? 'Demo Orders' : pathname.startsWith('/concerts/') ? 'Concert Details' : '找不到頁面')) + ' | STAGEY';
     if (previousPath.current !== pathname) { if (home) document.querySelector<HTMLElement>('.persistent-pool h1')?.focus({preventScroll:true}); else main.current?.focus({preventScroll:true}); window.scrollTo(0,0); }
     previousPath.current = pathname;
   }, [pathname, main, home]);
@@ -23,7 +27,7 @@ export function App() {
     <header className="stagey-header">
       <Link className="brand" to="/">STAGEY.</Link>
       <nav aria-label="主要導覽">
-        {pages.map(page => <NavLink key={page.path} to={page.path} end>{page.label}</NavLink>)}
+        {pages.map(page => <NavLink key={page.path} to={page.path} end={page.path !== '/concerts'}>{page.label}</NavLink>)}
       </nav>
       <button className="theme-toggle" type="button" aria-pressed={theme === 'night'} onClick={() => setTheme(current => current === 'day' ? 'night' : 'day')}>
         {theme === 'day' ? '夜間介面' : '日間介面'}
@@ -31,11 +35,18 @@ export function App() {
     </header>
     <div className="stagey-workspace" data-home={home} ref={transition}>
       <div className="stagey-home persistent-pool" hidden={!home} inert={!home}><PoolScene theme={theme} active={home} /></div>
-      {!home && <aside className="mini-pool" aria-label="泳池功能導覽"><Link className="mini-home" to="/">← 泳池首頁</Link><div className="mini-water">{toyEntries.map((toy,i)=><NavLink key={toy.path} to={toy.path} end className={({isActive})=>`mini-entry${isActive && (pathname !== "/concerts" || toy.path === pathname+search) ? " selected" : ""}`}><span className="mini-icon" aria-hidden="true" style={{backgroundColor:"#"+toy.color.toString(16).padStart(6,"0")}}>{["🎧","♥","📷","🎟","🛟","🐤"][i]}</span><span>{toy.label}</span></NavLink>)}</div></aside>}
+      {!home && <aside className="mini-pool" aria-label="泳池功能導覽"><Link className="mini-home" to="/">← 泳池首頁</Link><div className="mini-water">{toyEntries.map((toy,i)=><NavLink key={toy.path} to={toy.path} end className={({isActive})=>`mini-entry${isActive && (!toy.path.startsWith("/concerts?") || new URLSearchParams(toy.path.split("?")[1]).get("region") === new URLSearchParams(search).get("region")) ? " selected" : ""}`}><span className="mini-icon" aria-hidden="true" style={{backgroundColor:"#"+toy.color.toString(16).padStart(6,"0")}}>{["🎧","♥","📷","🎟","🛟","🐤"][i]}</span><span>{toy.label}</span></NavLink>)}</div></aside>}
       <main id="stagey-main" tabIndex={-1} ref={main} hidden={home}>
       <Routes>
         <Route path="/" element={null} />
-        {pages.filter(page => page.path !== '/').map(page => <Route key={page.path} path={page.path} element={<FeaturePage title={page.title} description={page.description} />} />)}
+        <Route path="/concerts" element={<ConcertsPage />} />
+        <Route path="/concerts/:id" element={<ConcertDetailPage />} />
+        <Route path="/concerts/:id/booking" element={<BookingPage />} />
+        <Route path="/tickets" element={<TicketsPage />} />
+        <Route path="/tickets/:ticketId" element={<TicketsPage />} />
+        <Route path="/orders" element={<OrderPage />} />
+        <Route path="/orders/:orderId" element={<OrderPage />} />
+        {pages.filter(page => page.path !== '/' && page.path !== '/concerts').map(page => <Route key={page.path} path={page.path} element={<FeaturePage title={page.title} description={page.description} />} />)}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </main>
