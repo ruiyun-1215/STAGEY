@@ -37,3 +37,10 @@ button:focus-visible { outline: 2px solid #4587ac; outline-offset: 3px; }
 /* A1-R: match the wide pool composition rather than a fixed-height canvas. */
 .pool-scene { height: auto; aspect-ratio: 1.95 / 1; background: #f0f0eb; border-radius: .35rem; }
 @media (max-width: 600px) { .pool-scene { height: auto; aspect-ratio: 1.65 / 1; } }
+
+/* Immersive home hero; the text does not intercept water interaction. */
+.stagey-home .pool-scene { height: min(70svh, 720px); min-height: 260px; aspect-ratio: auto; }
+.pool-hero-copy { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; text-align: center; padding: 1rem; pointer-events: none; color: #fff; text-shadow: 0 2px 12px #06344eaa, 0 1px 3px #06344e; }
+main .pool-hero-copy h1 { font-size: clamp(1.7rem, 5.6vw, 5.2rem); font-weight: 750; letter-spacing: -.055em; line-height: 1.05; }
+.pool-hero-copy p { margin: 0; font-size: clamp(.75rem, 1.5vw, 1.15rem); letter-spacing: .045em; }
+@media (max-width: 600px) { .stagey-home .pool-scene { height: auto; aspect-ratio: 1.9 / 1; min-height: 0; } .pool-hero-copy { gap: .2rem; padding: .3rem; } }

@@ -33,15 +33,9 @@ export function createPoolTiles() {
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Unable to create pool tile texture');
-  ctx.fillStyle = p.grout;
-  ctx.fillRect(0, 0, 256, 256);
+  // Seamless pale pool finish. Keep the exterior deck tiled.
   ctx.fillStyle = p.tile;
-  const cell = 256 / p.tileRepeat;
-  for (let y = 0; y < p.tileRepeat; y++) {
-    for (let x = 0; x < p.tileRepeat; x++) {
-      ctx.fillRect(x * cell + 0.65, y * cell + 0.65, cell - 1.3, cell - 1.3);
-    }
-  }
+  ctx.fillRect(0, 0, 256, 256);
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.minFilter = THREE.LinearMipmapLinearFilter;

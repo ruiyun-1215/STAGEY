@@ -54,7 +54,7 @@ export class WaterApp {
 
     // Establish WebGL Context
     this.webglRenderer = new THREE.WebGLRenderer({ antialias: true });
-    this.webglRenderer.setPixelRatio(this.host ? Math.min(window.devicePixelRatio, 1.5) : window.devicePixelRatio);
+    this.webglRenderer.setPixelRatio(this.host ? Math.min(window.devicePixelRatio, 1.25) : window.devicePixelRatio);
     this.webglRenderer.setClearColor(this.host ? poolLayout.background : 0x000000);
     container.appendChild(this.webglRenderer.domElement);
     if (this.host) {
@@ -70,7 +70,7 @@ export class WaterApp {
     const { tileTexture, cubemap } = assets;
 
     // Instantiate core water simulation grid
-    this.water = new Water(this.webglRenderer);
+    this.water = new Water(this.webglRenderer, !!this.host);
     // Instantiate graphics render passes manager
     if (this.host) {
       this.stageyTiles = createPoolTiles();
@@ -206,6 +206,9 @@ export class WaterApp {
 
     if (this.host) {
       this.controls.hide();
+      this.objects.select(NO_OBJECT, this.water, 1);
+      this.renderer.setWaterOptics(this.objects.optics);
+      this.renderer.getWaterMeshBack().visible = false;
       this.renderer.lightDir.set(...daylightOptics.sunDirection).normalize();
       Object.assign(this.controls, {
         poolShape: 'Rounded Box',
@@ -296,6 +299,11 @@ export class WaterApp {
    */
   private animate = (time: number) => {
     if (this.disposed) return;
+    if (this.host && document.hidden) {
+      this.previousTime = time;
+      this.frame = requestAnimationFrame(this.animate);
+      return;
+    }
     if (!this.controls.paused) {
       // Advance physics simulation
       this.update((time - this.previousTime) / 1000);
