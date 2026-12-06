@@ -38,7 +38,7 @@ export function PoolScene({ theme }: { theme: 'day' | 'night' }) {
         <h1>Hi, I'm STAGEY.</h1>
         <p>Your next stage starts here.</p>
       </div>
-      <div className="toy-links" aria-label="漂浮功能入口" hidden={status !== 'ready'}>{toyEntries.map((toy,i)=><Link key={toy.path} to={toy.path} ref={el=>{links.current[i]=el;}} className="toy-link" style={{left: '50%', top:'50%'}}><span>{toy.label}</span></Link>)}</div>
+      <div className="toy-links" aria-label="漂浮功能入口" hidden={status !== 'ready'}>{toyEntries.map((toy,i)=><Link key={toy.path} to={toy.path} ref={el=>{links.current[i]=el;}} className="toy-link" onPointerEnter={()=>appRef.current?.setToyHover(i)} onPointerLeave={()=>appRef.current?.setToyHover(-1)} onFocus={()=>appRef.current?.setToyHover(i)} onBlur={()=>appRef.current?.setToyHover(-1)} style={{left: '50%', top:'50%'}}><span>{toy.label}</span></Link>)}</div>
       {status !== 'ready' && <div className="pool-status" role="status">
         {status === 'loading' ? '泳池載入中…' : <>
           <p>目前無法呈現 3D 泳池，仍可使用上方文字導覽。</p>
@@ -46,7 +46,7 @@ export function PoolScene({ theme }: { theme: 'day' | 'night' }) {
         </>}
       </div>}
     </div>
-    <p className="stagey-note">V0.2-A1 · 點擊漂浮玩偶進入功能頁；滑鼠掠過水面產生波紋。泳池取得焦點後可按空白鍵暫停。</p>
+    <p className="stagey-note">V0.2-A2 · 點擊漂浮玩偶進入功能頁；滑鼠掠過水面產生波紋。泳池取得焦點後可按空白鍵暫停。</p>
     <a href={new URL('pool.html', document.baseURI).href} target="_blank" rel="noopener noreferrer">原始泳池測試與作者資訊</a>
   </section>;
 }

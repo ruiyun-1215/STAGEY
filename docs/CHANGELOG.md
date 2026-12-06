@@ -62,3 +62,7 @@
 ## V0.2-A1
 - B2 accepted and merged in PR #6 (bd04c36). Reported rAF samples 18.9 / 60.2, modes not independently identified; performance remains open.
 - Six procedural 3D float prototypes, shared scene and projected accessible links, region query for concert placeholders. No new packages. Physical reflection/contact shadows and final clay geometry deferred to A2; mini-pool transition to B. Local build and runtime acceptance pending.
+
+## V0.2-A2
+- A1 local build success (176 modules, 2.52s); six routes and floating appearance reported working. Overhead recognition rejected for refinement.
+- Rebuilt silhouettes/details for six models, softened rounded geometry, contact-shadow approximation, hover/focus feedback. No dependency changes. Build/runtime pending.

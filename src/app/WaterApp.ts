@@ -72,6 +72,7 @@ export class WaterApp {
       this.draw();
     }
   }
+  setToyHover(index: number) { this.toys?.setHover(index); if (this.controls?.paused) this.draw(); }
   private advanceTheme(time: number) {
     if (!this.host || this.nightMix === this.themeTarget) return false;
     const t = this.themeDuration ? Math.min(1, Math.max(0, (time - this.themeStarted) / this.themeDuration)) : 1;
