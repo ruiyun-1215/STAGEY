@@ -91,7 +91,14 @@ export default function ArenaPreview({zone}:{zone:ZoneCode}){
    camera.updateProjectionMatrix();controls.update();draw();
   }
   apply.current=setView;
-  function resize(){const width=el.clientWidth,height=el.clientHeight;if(!width||!height)return;renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();draw();}
+  function resize(){
+   if(disposed || !el)return;
+   const width=el.clientWidth,height=el.clientHeight;
+   if(!width||!height)return;
+   renderer.setSize(width,height,false);
+   camera.aspect=width/height;
+   camera.updateProjectionMatrix();draw();
+  }
   const observer=new ResizeObserver(resize);observer.observe(el);
   const lost=(e:Event)=>{e.preventDefault();setFailed(true);};
   renderer.domElement.addEventListener('webglcontextlost',lost);
