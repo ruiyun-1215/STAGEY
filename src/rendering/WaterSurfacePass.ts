@@ -33,6 +33,8 @@ export interface ObjectTextureMatrices {
  * Computes different shading algorithms depending on whether the camera is above or below the surface.
  */
 export class WaterSurfacePass {
+  private visualTime = 0;
+  setVisualTime(time: number) { this.visualTime = time; }
   /** Mesh rendered when viewing the water surface from above. */
   readonly aboveMesh: THREE.Mesh;
   /** Mesh rendered when viewing the water surface from below. */
@@ -213,7 +215,7 @@ export class WaterSurfacePass {
           BVHShaderGLSL.bvh_ray_functions,
         ].join('\n')
       ),
-      defines: { USE_MESH_RAY_TRACING: 0 },
+      defines: { USE_MESH_RAY_TRACING: 0, ...(tileTexture.userData.stageyVisual ? { STAGEY_VISUAL: 1 } : {}) },
       uniforms: {
         meshBVH: { value: null },
         meshNormalAttribute: { value: null },
@@ -228,6 +230,8 @@ export class WaterSurfacePass {
         objectRefractionTex: { value: objectRefractionTexture },
         viewProjectionMatrix: { value: new THREE.Matrix4() },
         reflectionViewProjectionMatrix: { value: new THREE.Matrix4() },
+        visualTime: { value: 0 },
+        nightMix: { value: 0 },
         water: { value: null },
         sky: { value: cubemap },
         eye: { value: new THREE.Vector3() },
@@ -259,6 +263,7 @@ export class WaterSurfacePass {
       material.uniforms.meshUvAttribute.value = rayTracing.uvs;
       material.uniforms.modelTexture.value = rayTracing.texture;
     }
+    material.uniforms.visualTime.value = this.visualTime;
     material.uniforms.water.value = water.textureA.texture;
     material.uniforms.eye.value.copy(eye);
     material.uniforms.light.value.copy(this.state.lightDirection);

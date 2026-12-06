@@ -11,3 +11,28 @@
 子頁：桌面左側直立迷你泳池；座位視角上方迷你導覽；手機底部文字導覽；購票付款只用精簡Logo導覽。社群中欄貼文與右欄規則；失物卡片和篩選；座位左分區/中視角/右資訊/下方圖庫。
 互動：hover標籤與微放大、點擊水波、泳池縮小/展開、內容淡入，目標400–600ms主要轉場，細節可重疊。留言經審核成雲影，禁止交易與個資；吉祥物開指南/FAQ/客服。
 可用性：可見文字導航與鍵盤操作、焦點、減少動態效果、限制玩偶漂移、不需追逐點擊；低效能或WebGL失敗用靜態泳池備援。頁面切換暫停或釋放3D，場館與泳池不同時重度渲染。正式視覺以後續參考圖與瀏覽器測試確認。
+
+## 2026-12-06 泳池參考圖確認
+- 白天：長方形白色磁磚及完整池框、近垂直俯視、透明水藍、陽光波光、物件移動清晰波紋。夜晚：同幾何與鏡頭，深青藍水色、青藍水下光、暖色池畔燈，戶外飯店式低奢氛圍。六個黏土物件需有部分浸水、漂浮、陰影及水波，不以平面圖片代替。
+- A1 暫定水平長方形（桌面構圖）、全寬 4 / 全長 2.3、深度 0.65（世界單位）、俯視 pitch -82°，依本機截圖調整。A2 白天光學、B1 夜晚場景、B2 共用主題與轉場、V0.2 玩偶。
+
+### A1-R 構圖修訂
+依使用者實際畫面意見：泳池應主導首頁，白色池框需薄，池外為白色方形磁磚地面，不是黑色獨立模型展示。暫定 4:1.9 水面、0.065 池框、近垂直 -89° 鏡頭，容器比例 1.95:1；以後續實際截圖微調，日夜共用幾何。池底與池畔磁磚均採程序材質。
+
+### R2 visual feedback
+Nearly invisible coping (0.012 world units), matching deck color; preserve white tiled deck. Soften wall/water color transitions, avoid dark bands. Normal drag moves horizontally; Shift-drag provides explicit elevation with fixed top camera. Later toys need independent floating behavior and touch/keyboard accessible controls.
+
+### A2 daylight refinement
+R2 geometry accepted by user. Preserve near-invisible coping, white deck, overhead camera and interaction. Daylight should exhibit subtle continuous motion even without input, visible refracted tile detail, natural light focusing and soft sunlight glints; avoid uniform neon cyan and clipped highlights. A2 parameters provisional, actual rendering acceptance pending.
+
+### A2-R revised product direction
+Homepage title and subtitle centered over pool; text does not intercept pointer input. Seamless interior (no grout), exterior white tiled deck retained. Directional micro-wave optics plus interactive heightfield ripples. Six original clay toys are surface-floating navigation targets with gentle bob/tilt/drift, partial immersion, shadow and click/keyboard navigation; no arbitrary lifting/sinking required. Standalone retains physics controls. Typography provisional; exact original video not verified in this revision.
+
+### A3 day finish
+Reference video reviewed: deep blue daytime pool, dark centered typography, tiled surroundings, floating navigation. STAGEY uses original branding, optional Funnel Display and Zen Maru Gothic, near-flush water at y=0 with rim y=0.018, full-bleed homepage, bounded mouse-hover ripples. Night palette remains next milestone. No exact reproduction of reference required.
+
+### B1 night scene
+Use same overhead camera, near-flush water, seamless interior and interaction as day. Dark blue water, cyan perimeter glow, charcoal deck and restrained warm corner ambient accents. Initial glow is shader-based, not physical underwater fixtures. Keep heading legible. Theme changes do not remount canvas. A3 tile seam and performance remain open for refinement.
+
+### B2 integration
+Day/night geometry and approved palette remain unchanged. Theme transition 550ms, reversible without remounting, reduced-motion preference honored. Canvas deck remains tiled; outside canvas use solid matching surround to avoid conflicting grid scales (continuous tile alignment deferred). Embedded pixel ratio cap 1.0 is a performance tradeoff; standalone unaffected. Water edge grid artifacts deferred to later optical polish.

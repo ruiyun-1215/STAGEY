@@ -15,7 +15,7 @@ export function App() {
     if (previousPath.current !== pathname) main.current?.focus();
     previousPath.current = pathname;
   }, [pathname, main]);
-  return <div className="stagey-app" data-theme={theme}>
+  return <div className="stagey-app" data-theme={theme} data-home={pathname === "/"}>
     <header className="stagey-header">
       <Link className="brand" to="/">STAGEY.</Link>
       <nav aria-label="主要導覽">
@@ -27,7 +27,7 @@ export function App() {
     </header>
     <main id="stagey-main" tabIndex={-1} ref={main}>
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<HomePage theme={theme} />} />
         {pages.filter(page => page.path !== '/').map(page => <Route key={page.path} path={page.path} element={<FeaturePage title={page.title} description={page.description} />} />)}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

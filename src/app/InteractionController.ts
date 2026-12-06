@@ -47,6 +47,12 @@ export class InteractionController {
   private pinching = false;
   private pendingMove: { x: number; y: number; time: number } | null = null;
   private moveFrame = 0;
+  private liftDrag = false;
+  private lastDragY = 0;
+  private lastDrop: THREE.Vector3 | null = null;
+  private lastDropTime = -Infinity;
+  private lastHoverTime = -Infinity;
+  private lastHover: THREE.Vector3 | null = null;
   // Flag indicating if user is holding the 'L' key to position the sun/light direction
   private settingLightDirection = false;
 
@@ -164,7 +170,13 @@ export class InteractionController {
       // Find intersection with y=0 water surface and inject ripple drop
       const { origin, direction } = this.getRay(x, y);
       const point = origin.clone().addScaledVector(direction, -origin.y / direction.y);
-      water.addDrop(point.x / poolWidth, point.z / poolLength, 0.03, 0.01, poolWidth, poolLength);
+      if (this.dependencies.scopedKeyboard) {
+        if (Math.abs(point.x) > poolWidth - 0.04 || Math.abs(point.z) > poolLength - 0.04) return;
+        if (this.lastDrop && (time - this.lastDropTime < 35 || this.lastDrop.distanceTo(point) < 0.045)) return;
+        this.lastDrop = point.clone();
+        this.lastDropTime = time;
+      }
+      water.addDrop(point.x / poolWidth, point.z / poolLength, this.dependencies.scopedKeyboard ? 0.065 : 0.03, this.dependencies.scopedKeyboard ? 0.007 : 0.01, poolWidth, poolLength);
       if (controls.paused) {
         water.updateNormals(poolWidth, poolLength);
         renderer.updateCaustics(water);
@@ -178,9 +190,15 @@ export class InteractionController {
         this.dragPlaneNormal.dot(direction);
       const nextHit = origin.clone().addScaledVector(direction, distance);
 
+      const delta = nextHit.clone().sub(this.previousHit);
+      if (this.dependencies.scopedKeyboard) {
+        if (this.liftDrag) delta.set(0, (this.lastDragY - y) * 2.5 / Math.max(1, this.dependencies.canvas.clientHeight), 0);
+        else delta.y = 0;
+        this.lastDragY = y;
+      }
       // Translate the object by ray displacement, clamped by pool bounds
       objects.active.moveBy(
-        nextHit.clone().sub(this.previousHit),
+        delta,
         poolWidth,
         poolHeight,
         poolLength
@@ -200,6 +218,9 @@ export class InteractionController {
    */
   private stopDrag() {
     this.mode = InteractionMode.None;
+    this.lastDrop = null;
+    this.lastDropTime = -Infinity;
+    this.liftDrag = false;
     this.previousHit = null;
     this.dragPlaneNormal = null;
     this.pendingMove = null;
@@ -240,6 +261,8 @@ export class InteractionController {
     }
 
     this.activePointerId = event.pointerId;
+    this.liftDrag = this.dependencies.scopedKeyboard === true && event.shiftKey;
+    this.lastDragY = event.clientY;
     this.startDrag(event.clientX, event.clientY, event.timeStamp);
   };
 
@@ -261,16 +284,30 @@ export class InteractionController {
         return;
       }
     }
-    if (event.pointerId !== this.activePointerId) return;
+    if (event.pointerId !== this.activePointerId) {
+      if (this.dependencies.scopedKeyboard && event.pointerType === 'mouse' && event.buttons === 0 && !this.dependencies.controls.paused && event.timeStamp - this.lastHoverTime >= 65) {
+        this.lastHoverTime = event.timeStamp;
+        const { origin, direction } = this.getRay(event.clientX, event.clientY);
+        if (Math.abs(direction.y) < 0.0001) return;
+        const p = origin.addScaledVector(direction, -origin.y / direction.y);
+        const { controls, water } = this.dependencies;
+        const w = controls.poolWidth, l = controls.poolLength;
+        if (Math.abs(p.x) < w - 0.09 && Math.abs(p.z) < l - 0.09 && (!this.lastHover || this.lastHover.distanceTo(p) > 0.055)) {
+          this.lastHover = p;
+          water.addDrop(p.x / w, p.z / l, 0.055, 0.0025, w, l);
+        }
+      }
+      return;
+    }
     event.preventDefault();
-    if (this.mode === InteractionMode.MoveObject) {
+    if (this.mode === InteractionMode.MoveObject || (this.dependencies.scopedKeyboard && this.mode === InteractionMode.AddDrops)) {
       this.pendingMove = { x: event.clientX, y: event.clientY, time: event.timeStamp };
       if (this.moveFrame === 0) {
         this.moveFrame = requestAnimationFrame(() => {
           this.moveFrame = 0;
           const move = this.pendingMove;
           this.pendingMove = null;
-          if (move && this.activePointerId !== null && this.mode === InteractionMode.MoveObject) {
+          if (move && this.activePointerId !== null && (this.mode === InteractionMode.MoveObject || this.mode === InteractionMode.AddDrops)) {
             this.duringDrag(move.x, move.y, move.time);
           }
         });

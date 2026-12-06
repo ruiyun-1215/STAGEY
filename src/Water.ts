@@ -51,15 +51,16 @@ export class Water {
   private moveCubeMaterial: THREE.ShaderMaterial;
   private compoundSphereMaterial: THREE.ShaderMaterial;
 
-  constructor(renderer: THREE.WebGLRenderer) {
+  constructor(renderer: THREE.WebGLRenderer, stageyVisual = false) {
     this.renderer = renderer;
 
     const size = 256; // Resolution of the wave height simulation grid
     const textureType = this.getSimulationTextureType();
+    const filter = stageyVisual && (textureType === THREE.HalfFloatType || renderer.extensions.has('OES_texture_float_linear')) ? THREE.LinearFilter : THREE.NearestFilter;
     const options: THREE.RenderTargetOptions = {
       type: textureType,
-      minFilter: THREE.NearestFilter,
-      magFilter: THREE.NearestFilter,
+      minFilter: filter,
+      magFilter: filter,
       format: THREE.RGBAFormat,
       stencilBuffer: false,
       depthBuffer: false,

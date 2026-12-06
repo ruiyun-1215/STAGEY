@@ -21,6 +21,8 @@ import type { WaterOpticsState } from './WaterOpticsState';
 export class CausticsPass {
   /** The generated caustics texture that contains intensity maps of light rays. */
   readonly texture: THREE.Texture;
+  private visualTime = 0;
+  setVisualTime(time: number) { this.visualTime = time; }
 
   /** WebGL Render Target where the caustics are drawn. */
   private readonly target: THREE.WebGLRenderTarget;
@@ -45,9 +47,10 @@ export class CausticsPass {
   constructor(
     private readonly renderer: THREE.WebGLRenderer,
     private readonly state: WaterOpticsState,
-    private readonly objectShadowTexture: THREE.Texture
+    private readonly objectShadowTexture: THREE.Texture,
+    private readonly stageyVisual = false
   ) {
-    this.target = new THREE.WebGLRenderTarget(1024, 1024, {
+    this.target = new THREE.WebGLRenderTarget(stageyVisual ? 768 : 1024, stageyVisual ? 768 : 1024, {
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
       format: THREE.RGBAFormat,
@@ -108,11 +111,13 @@ export class CausticsPass {
         this.roundedBoxMaterial = new THREE.ShaderMaterial({
           vertexShader: roundedBoxCausticsVert,
           fragmentShader: roundedBoxCausticsFrag,
+          defines: this.stageyVisual ? { STAGEY_VISUAL: 1 } : {},
           uniforms: {
             light: { value: this.state.lightDirection.clone() },
             water: { value: null },
             objectShadowTex: { value: this.objectShadowTexture },
             ...this.state.createUniforms(),
+            visualTime: { value: 0 },
             cornerRadius: { value: cornerRadius },
             poolWidth: { value: poolWidth },
             poolHeight: { value: poolHeight },
@@ -140,6 +145,7 @@ export class CausticsPass {
    */
   update(water: Water) {
     const activeMaterial = this.mesh.material as THREE.ShaderMaterial;
+    if (activeMaterial.uniforms.visualTime) activeMaterial.uniforms.visualTime.value = this.visualTime;
     activeMaterial.uniforms.water.value = water.textureA.texture;
     activeMaterial.uniforms.light.value.copy(this.state.lightDirection);
     this.state.syncUniforms(activeMaterial);

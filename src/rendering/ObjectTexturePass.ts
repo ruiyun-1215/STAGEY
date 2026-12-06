@@ -58,6 +58,7 @@ export class ObjectTexturePass {
   readonly viewProjectionMatrix = new THREE.Matrix4();
 
   /** Internal camera used to render the object reflection pass. */
+  private emptyTargets = false;
   private readonly reflectionCamera = new THREE.PerspectiveCamera();
   /** Internal orthographic camera used to project object shadows onto the pool floor. */
   private readonly shadowCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -130,6 +131,7 @@ export class ObjectTexturePass {
    * @param height Screen height.
    */
   setSize(width: number, height: number) {
+    this.emptyTargets = false;
     const scale = Math.min(1, 1024 / Math.max(width, height));
     this.reflectionTarget.setSize(
       Math.max(1, Math.floor(width * scale)),
@@ -163,15 +165,18 @@ export class ObjectTexturePass {
     this.updateViewProjection(camera);
 
     if (!renderableObject) {
+      if (this.emptyTargets) return;
       this.withTransparentClear(() => {
         this.clearTarget(this.reflectionTarget);
         this.clearTarget(this.clippedReflectionTarget);
         this.clearTarget(this.refractionTarget);
         this.clearTarget(this.shadowTarget);
       });
+      this.emptyTargets = true;
       return;
     }
 
+    this.emptyTargets = false;
     const materials = this.collectMaterials(renderableObject);
     for (const mat of materials) {
       if (mat.uniforms?.isTexturePass) {

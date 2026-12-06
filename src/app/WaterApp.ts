@@ -7,6 +7,8 @@ import { Water } from '../Water';
 import { InteractionController } from './InteractionController';
 import { loadSceneAssets } from './LoadSceneAssets';
 import { SimulationControls } from './SimulationControls';
+import { poolLayout, daylightOptics } from '../stagey/config/poolVisualPresets';
+import { createPoolRim, createPoolTiles, createPoolDeck } from '../stagey/scene/PoolArchitecture';
 
 /**
  * Main application coordinator class.
@@ -29,8 +31,52 @@ export class WaterApp {
   private interaction!: InteractionController;
   private previousTime = performance.now();
   private disposed = false;
+  private rim?: ReturnType<typeof createPoolRim>;
+  private stageyTiles?: THREE.Texture;
+  private deck?: ReturnType<typeof createPoolDeck>;
   private frame = 0;
   private observer?: ResizeObserver;
+  private lastWidth = 0;
+  private lastHeight = 0;
+  private visualTime = 0;
+  private nightMix = 0;
+  private themeFrom = 0;
+  private themeTarget = 0;
+  private themeStarted = 0;
+  private themeDuration = 550;
+  private readonly dayDeck = new THREE.Color(0xffffff);
+  private readonly nightDeck = new THREE.Color(0x555c64);
+  private readonly dayRim = new THREE.Color(poolLayout.rim);
+  private readonly nightRim = new THREE.Color(0x526c7c);
+  private readonly dayClear = new THREE.Color(poolLayout.background);
+  private readonly nightClear = new THREE.Color(0x343b43);
+  private readonly clearColor = new THREE.Color();
+  private applyTheme(value: number) {
+    if (!this.host || this.disposed || !this.deck || !this.rim || !this.interaction) return;
+    this.nightMix = value;
+    this.deck.material.color.copy(this.dayDeck).lerp(this.nightDeck, value);
+    this.rim.material.color.copy(this.dayRim).lerp(this.nightRim, value);
+    const material = this.renderer.getWaterMesh().material as THREE.ShaderMaterial;
+    material.uniforms.nightMix.value = value;
+  }
+  setTheme(theme: 'day' | 'night') {
+    this.themeTarget = theme === 'night' ? 1 : 0;
+    if (!this.host || this.disposed || !this.deck || !this.rim || !this.interaction) return;
+    this.themeFrom = this.nightMix;
+    this.themeStarted = performance.now();
+    this.themeDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 550;
+    if (!this.themeDuration) {
+      this.applyTheme(this.themeTarget);
+      this.draw();
+    }
+  }
+  private advanceTheme(time: number) {
+    if (!this.host || this.nightMix === this.themeTarget) return false;
+    const t = this.themeDuration ? Math.min(1, Math.max(0, (time - this.themeStarted) / this.themeDuration)) : 1;
+    this.applyTheme(t === 1 ? this.themeTarget : THREE.MathUtils.lerp(this.themeFrom, this.themeTarget, t * t * (3 - 2 * t)));
+    return true;
+  }
+  private simulationDebt = 0;
   private assets?: Awaited<ReturnType<typeof loadSceneAssets>>;
   private readonly events = new AbortController();
   constructor(private readonly host?: HTMLElement, private readonly onError?: (error: unknown) => void) {}
@@ -46,8 +92,8 @@ export class WaterApp {
 
     // Establish WebGL Context
     this.webglRenderer = new THREE.WebGLRenderer({ antialias: true });
-    this.webglRenderer.setPixelRatio(this.host ? Math.min(window.devicePixelRatio, 2) : window.devicePixelRatio);
-    this.webglRenderer.setClearColor(0x000000);
+    this.webglRenderer.setPixelRatio(this.host ? Math.min(window.devicePixelRatio, 1.0) : window.devicePixelRatio);
+    this.webglRenderer.setClearColor(this.host ? poolLayout.background : 0x000000);
     container.appendChild(this.webglRenderer.domElement);
     if (this.host) {
       this.webglRenderer.domElement.tabIndex = 0;
@@ -62,9 +108,13 @@ export class WaterApp {
     const { tileTexture, cubemap } = assets;
 
     // Instantiate core water simulation grid
-    this.water = new Water(this.webglRenderer);
+    this.water = new Water(this.webglRenderer, !!this.host);
     // Instantiate graphics render passes manager
-    this.renderer = new Renderer(this.webglRenderer, tileTexture, cubemap);
+    if (this.host) {
+      this.stageyTiles = createPoolTiles();
+      this.stageyTiles.userData.stageyVisual = true;
+    }
+    this.renderer = new Renderer(this.webglRenderer, this.stageyTiles ?? tileTexture, cubemap);
 
     // Add rendering meshes to the main ThreeJS scene
     this.scene.add(
@@ -192,7 +242,25 @@ export class WaterApp {
       },
     });
 
-    if (this.host) this.controls.hide();
+    if (this.host) {
+      this.controls.hide();
+      this.objects.select(NO_OBJECT, this.water, 1);
+      this.renderer.setWaterOptics(this.objects.optics);
+      this.renderer.getWaterMeshBack().visible = false;
+      this.renderer.lightDir.set(...daylightOptics.sunDirection).normalize();
+      Object.assign(this.controls, {
+        poolShape: 'Rounded Box',
+        cornerRadius: poolLayout.cornerRadius,
+        poolWidth: poolLayout.halfWidth,
+        poolHeight: poolLayout.depth,
+        poolLength: poolLayout.halfLength,
+      });
+      this.renderer.setPoolShape('Rounded Box', poolLayout.cornerRadius, poolLayout.halfWidth, poolLayout.depth, poolLayout.halfLength);
+      this.rim = createPoolRim();
+      this.deck = createPoolDeck();
+      this.scene.add(this.rim, this.deck);
+      this.cameraController.setStageyView(poolLayout.pitch, poolLayout.yaw);
+    }
 
     // Connect user mouse/touch controllers for orbiting, zooming, and dragging objects
     this.interaction = new InteractionController({
@@ -209,7 +277,7 @@ export class WaterApp {
     this.interaction.connect();
 
     // Generate initial drops to create ambient starting waves
-    this.seedWater();
+    if (!this.host) this.seedWater();
     if (loading && !this.host) loading.innerHTML = '';
     if (!this.host) {
 
@@ -251,12 +319,12 @@ export class WaterApp {
   private seedWater() {
     const poolWidth = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolWidth;
     const poolLength = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolLength;
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < (this.host ? 8 : 20); i++) {
       this.water.addDrop(
-        Math.random() * 2 - 1,
-        Math.random() * 2 - 1,
+        Math.random() * 1.8 - 0.9,
+        Math.random() * 1.8 - 0.9,
         0.03,
-        i % 2 === 0 ? -0.01 : 0.01,
+        (i % 2 === 0 ? -1 : 1) * (this.host ? 0.004 : 0.01),
         poolWidth,
         poolLength
       );
@@ -269,10 +337,18 @@ export class WaterApp {
    */
   private animate = (time: number) => {
     if (this.disposed) return;
+    if (this.host && document.hidden) {
+      this.previousTime = time;
+      this.frame = requestAnimationFrame(this.animate);
+      return;
+    }
+    const themeChanged = this.advanceTheme(time);
     if (!this.controls.paused) {
       // Advance physics simulation
       this.update((time - this.previousTime) / 1000);
       // Execute WebGL rendering pipeline passes
+      this.draw();
+    } else if (themeChanged) {
       this.draw();
     }
     this.previousTime = time;
@@ -306,9 +382,20 @@ export class WaterApp {
       this.water
     );
 
-    // 2. Solve wave equations (we run it twice per tick to speed up wave propagation velocities)
-    this.water.stepSimulation(poolWidth, poolLength);
-    this.water.stepSimulation(poolWidth, poolLength);
+    if (this.host) {
+      const dt = Math.max(0, Math.min(seconds, 0.05));
+      this.visualTime += dt;
+      this.renderer.setVisualTime(this.visualTime);
+      this.simulationDebt = Math.min(this.simulationDebt + dt, 0.05);
+      while (this.simulationDebt >= 1 / 60) {
+        this.water.stepSimulation(poolWidth, poolLength);
+        this.water.stepSimulation(poolWidth, poolLength);
+        this.simulationDebt -= 1 / 60;
+      }
+    } else {
+      this.water.stepSimulation(poolWidth, poolLength);
+      this.water.stepSimulation(poolWidth, poolLength);
+    }
 
     // 3. Recompute wave normals from height derivatives
     this.water.updateNormals(poolWidth, poolLength);
@@ -339,6 +426,9 @@ export class WaterApp {
     // 4. Render water surface meshes
     this.renderer.renderWater(this.water, this.camera);
     // 5. Draw final composited scene on screen
+    // CausticsPass uses a black clear color for its offscreen target.
+    // Restore the intended display clear color only before the final scene.
+    if (this.host) this.webglRenderer.setClearColor(this.clearColor.copy(this.dayClear).lerp(this.nightClear, this.nightMix), 1);
     this.webglRenderer.render(this.scene, this.camera);
   };
 
@@ -355,8 +445,21 @@ export class WaterApp {
     const width = Math.max(1, this.host ? this.host.clientWidth : isMobile ? window.innerWidth : window.innerWidth - help.clientWidth - 20);
     const height = Math.max(1, this.host ? this.host.clientHeight : window.innerHeight);
 
+    if (this.host && width === this.lastWidth && height === this.lastHeight) return;
+    this.lastWidth = width;
+    this.lastHeight = height;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    if (this.host) {
+      // Fit the complete rim in both landscape and narrow containers.
+      const vertical = THREE.MathUtils.degToRad(this.camera.fov / 2);
+      const horizontal = Math.atan(Math.tan(vertical) * this.camera.aspect);
+      const distance = Math.max(
+        (poolLayout.halfWidth + poolLayout.rimWidth) / Math.tan(horizontal),
+        (poolLayout.halfLength + poolLayout.rimWidth) / Math.tan(vertical)
+      ) * 1.09;
+      this.cameraController.fitStageyView(distance);
+    }
     this.webglRenderer.setSize(width, height);
     this.renderer.setSize(width, height);
     this.draw();
@@ -404,6 +507,12 @@ export class WaterApp {
         object.dispose();
       }
     });
+    this.rim?.geometry.dispose();
+    this.rim?.material.dispose();
+    this.stageyTiles?.dispose();
+    this.deck?.geometry.dispose();
+    this.deck?.material.map?.dispose();
+    this.deck?.material.dispose();
     this.renderer?.dispose();
     this.water?.dispose();
     this.assets?.tileTexture.dispose();

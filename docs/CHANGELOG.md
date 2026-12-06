@@ -27,3 +27,34 @@
 - B2 使用者回報全部功能驗收通過，172 modules、2.53s build；PR #3 合併。B3-S 更新 nanoid 3.3.20、postcss 8.5.34、source-map-js 1.3.0、Vite 6.4.6；PR #4 合併 main 4c190e1，使用者截圖確認 npm audit 0。esbuild 指令碼及 bundle 大小警告仍保留。
 - B3 新增 PoolScene，動態載入 WaterApp、直接掛載容器、ResizeObserver、局部鍵盤、清理 RAF/事件/GUI/render targets/materials/geometry/context，並提供載入失敗重試及文字導覽。保留 pool.html 與原作者說明、shader、物理演算法及鎖定檔。首頁暫不載入非同步 Duck，獨立 Demo 保留；正式模型及日夜光源待後續階段。
 - 本次尚未執行 TypeScript/build 或實際 WebGL 測試，不宣稱已驗收；非同步資源及反覆掛載需回歸測試。
+
+## 2026-12-06 · B3 驗收與 V0.1-A1
+- B3 本機 build 173 modules、4.07s；無痕 Console 回傳 ['',1,0]、['#/exchange',0,0]、['#/',1,0]，原紅色錯誤未重現；PR #5 已合併 49a054a。完整 GPU profiling 尚待後續。
+- A1 使用原有 Rounded Box 尺寸介面統一渲染及物理邊界，新增白色池框與原創程序磁磚、固定俯視鏡頭及容器 fit。獨立 Demo 保留自由鏡頭及原始材質。水色、陽光、夜間燈光、玩偶仍待後續；未執行本機建置或 WebGL 驗收。
+
+## V0.1-A1-R · 2026-12-06
+- A1 fcdd226 本機 build 175 modules / 3.98s，使用者回報互動及回歸測試正常。實際截圖顯示黑背景、池體偏小、池框偏厚、池底磁磚過大，視覺不予結案。
+- A1-R 調整比例 4:1.9、池框 .065、pitch -89°、響應式容器及鏡頭留白；程序磁磚每張 8×8；新增有真實開孔的池畔磁磚 mesh。最終畫面重設 clear color，避免焦散 pass 黑色清除值污染背景。保留原 shader、模擬與 standalone 行為（本輪未修改原始 Demo 專屬設定）。待本機 build / WebGL 驗收。
+
+## V0.1-A1-R2 · 2026-12-06
+- R1 build 175 modules / 6.69s confirmed. User reports lift regression, unnatural ripples, sharp color bands, preference for nearly invisible rim and slight preview navigation lag.
+- R2 introduces Shift-drag vertical movement for fixed overhead view, throttled/softer pointer drops, nearly flush rim, STAGEY-specific wall shading and Fresnel adjustments, DPR cap 1.5 and duplicate resize guard. Build/WebGL and performance measurement pending. No claim of eliminating lag; standalone shader branch preserved.
+
+## V0.1-A2 · 2026-12-06
+- R2 1cdf388 local build 175 modules / 3.99s, Vite ready 540ms. User accepts geometry, rim, water color and lift/ripple improvements; reports mild initial Preview navigation lag improving on repeated navigation. Performance remains open, cause not established.
+- A2 adds low-amplitude periodic heightfield disturbances, daylight sun direction, bounded caustic gain and simulated-normal sun highlights. Reduces R2 flat brightness and slightly adjusts tint. No geometry, package or route changes. STAGEY only; local build and WebGL validation pending.
+
+## V0.1-A2-R · 2026-12-06
+- A2 148fac6 local build 175 modules / 5.05s, dev ready 436ms, audit 0. User reports lift regression, flat/grid-like water and stronger lag; requests centered hero and surface-only clickable toys.
+- R removes temporary sphere from homepage (standalone retained), centers HTML hero, uses seamless interior with tiled exterior, replaces periodic drops with directional micro-wave optical normals shared by caustic/surface shaders. Adds interpolated simulation texture where supported, bounded fixed-step updates, DPR cap 1.25, smaller caustic target, avoids repeated empty-target clears, hides underside in fixed overhead view. Local build/WebGL and performance measurement pending.
+
+## V0.1-A3
+- A2-R accepted by user: smoother interaction, reduced grid artifacts, improved water. A3 adds full-bleed home, optional web fonts with fallback, near-flush rim, deeper blue and stronger directional shading, bounded hover ripples. Local build and visual tests pending. Night and toy development next; no measured FPS improvement claimed.
+
+## V0.1-B1
+- A3 8281271 accepted as daylight baseline; local build 4.22s, 175 modules, dev ready 444ms. User reports tile seams and renewed navigation/animation lag; both remain open.
+- B1 connects React theme to existing WaterApp, adds night water color and analytic perimeter glow, dark deck/rim and warm CSS ambient accents. Same canvas, geometry and simulation; no added packages. Local build/WebGL and performance tests pending.
+
+## V0.1-B2
+- B1 7cb5d0e accepted: user reports night visual acceptable; build 4.27s, 175 modules; same canvas checks true/true. Water upper-edge grid artifacts remain open alongside performance and tile continuity.
+- Add 550ms reversible theme interpolation on existing render loop, including paused redraw and reduced-motion preference. Limit embedded pixel ratio to 1.0 and skip night-only fragment calculations in fully day mode. Replace mismatched CSS tile grid outside 3D canvas with solid deck-colored surround; exact continuous tiling remains future polish. No dependency changes. Local validation pending.

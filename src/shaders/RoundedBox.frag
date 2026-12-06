@@ -1,3 +1,8 @@
+#ifdef STAGEY_VISUAL
+#define STAGEY_RIM_Y 0.018
+#else
+#define STAGEY_RIM_Y (2.0 / 12.0)
+#endif
 precision highp float;
 
 /**
@@ -312,7 +317,11 @@ void getRoundedBoxNormalAndUV(vec3 point, float R, out vec3 normal, out vec2 uv)
  * and overlays underwater caustics.
  */
 vec3 getWallColor(vec3 point) {
+  #ifdef STAGEY_VISUAL
+  float scale = 0.30;
+#else
   float scale = 0.5;
+#endif
   vec3 wallColor;
   vec3 normal;
   vec2 uv;
@@ -322,7 +331,9 @@ vec3 getWallColor(vec3 point) {
   wallColor = texture2D(tiles, uv).rgb;
 
   // 2. Modulate intensity by distance and distance-field ambient occlusion from active simulation objects
+  #ifndef STAGEY_VISUAL
   scale /= length(point);
+#endif
   if (sphereEnabled) {
     for (int i = 0; i < MAX_SPHERES; i++) {
       if (i >= sphereCount) break;
@@ -364,14 +375,19 @@ vec3 getWallColor(vec3 point) {
         vec2(0.5 / poolWidth, 0.5 / poolLength) +
         0.5
     );
+    #ifdef STAGEY_VISUAL
+    float direct = smoothstep(0.025, 0.12, min(poolWidth - abs(point.x - point.y * refractedLight.x / refractedLight.y), poolLength - abs(point.z - point.y * refractedLight.z / refractedLight.y)));
+    scale += diffuse * direct * (0.18 + min(pow(max(caustic.r, 0.0), 1.35) * 2.8, 1.15) * caustic.g);
+#else
     scale += diffuse * caustic.r * 2.0 * caustic.g;
+#endif
   } else {
     // Above-water: trace soft shadow edges near the boundary surface
     vec2 t = intersectRoundedBox(point, refractedLight, cornerRadius);
     diffuse *=
       1.0 /
       (1.0 +
-        exp(-200.0 / (1.0 + 10.0 * (t.y - t.x)) * (point.y + refractedLight.y * t.y - 2.0 / 12.0)));
+        exp(-200.0 / (1.0 + 10.0 * (t.y - t.x)) * (point.y + refractedLight.y * t.y - STAGEY_RIM_Y)));
     scale += diffuse * 0.5;
   }
   return wallColor * scale;
@@ -382,7 +398,12 @@ void main() {
 
   // Apply underwater blue-green color absorption tinting
   vec4 info = texture2D(water, vPosition.xz * vec2(0.5 / poolWidth, 0.5 / poolLength) + 0.5);
+#ifdef STAGEY_VISUAL
+  float submerged = 1.0 - smoothstep(-0.035, 0.035, vPosition.y - info.r);
+  gl_FragColor.rgb *= mix(vec3(1.0), vec3(0.22, 0.68, 1.0), submerged);
+#else
   if (vPosition.y < info.r) {
     gl_FragColor.rgb *= underwaterColor * 1.2;
   }
+#endif
 }

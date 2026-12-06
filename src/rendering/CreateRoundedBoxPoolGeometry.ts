@@ -24,7 +24,8 @@ export function createRoundedBoxPoolGeometry(
   R: number,
   poolWidth: number,
   poolHeight: number,
-  poolLength: number
+  poolLength: number,
+  rimY = 2 / 12
 ): THREE.BufferGeometry {
   const geometry = new THREE.BufferGeometry();
   const cornerRadius = Math.min(
@@ -37,7 +38,7 @@ export function createRoundedBoxPoolGeometry(
   const indices: number[] = [];
 
   const yFloor = -poolHeight;
-  const yRim = 2.0 / 12.0;
+  const yRim = rimY;
   const rSubX = poolWidth - cornerRadius;
   const rSubZ = poolLength - cornerRadius;
 

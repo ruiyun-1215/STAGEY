@@ -46,3 +46,37 @@
 - [ ] 窄視窗 resize、快速反覆離開/返回、載入中離開、StrictMode、無重複 canvas/GUI 或重大 console 錯誤。
 - [ ] WebGL 不可用時文字導覽及重試可用；原 pool.html 所有模型與 GUI 獨立正常。
 - [ ] npm audit、資源釋放檢查。完整 GPU profiling 尚待執行；正式模型、日夜泳池材質及縮放動畫不在此輪。
+
+## V0.1-A1（待本機驗收）
+- [ ] build、dev、preview；首頁長方形、白色池框、俯視、無裁切及黑色背景。
+- [ ] 水波、球體拖曳及暫停正常；首頁固定鏡頭，獨立 pool.html 自由鏡頭及模型保持正常。
+- [ ] 桌面與窄視窗構圖、Canvas 1/0/1、iframe 0、Console、npm audit。
+- [ ] 依使用者截圖評估構圖比例與材質；白天光學精修及夜間模式不在本輪驗收。
+
+## V0.1-A1-R（待本機驗收）
+- [ ] 泳池占容器寬度較 A1 明顯增加、池框更薄、四邊完整、白色池畔磁磚取代黑背景。
+- [ ] 池底細方格可見且折射一致，池畔開孔不遮水面；桌面及窄視窗不裁切。
+- [ ] build/dev/preview、水波、球體拖曳、暫停、路由回歸、standalone、Console、audit。白天光學及夜晚燈光仍待後續。
+
+## V0.1-A1-R2 (pending)
+- [ ] build/dev/preview; thin rim and deck opening, no gaps; wall tint and water clarity; click/drag ripples; Shift held before mouse-down lifts sphere, release while running produces displacement; regular drag remains horizontal.
+- [ ] route cycling, Canvas 1/0/1, original demo drag and shader regression, audit and clean status. Compare first return vs repeated return lag; actual GPU profiling pending.
+
+## V0.1-A2 (pending)
+- [ ] build/dev/preview; observe idle water for 15 seconds, verify subtle moving caustics rather than repeated strong drops; click/drag and Shift-lift/release still work.
+- [ ] pause freezes animation; resume without accumulated burst; tiles remain visible, no blown-out highlights, geometry unchanged, original pool.html unchanged.
+- [ ] route cycling, canvas 1/0/1, no iframe, console, audit, clean status; record cold/warm navigation lag separately (not a resolved performance issue).
+
+## V0.1-A2-R (pending)
+- [ ] Build/dev/preview; centered title/subtitle and whole pool visible on desktop; mobile fit and text contrast; clicking through heading makes ripples.
+- [ ] Seamless interior, tiled exterior, dynamic sunlight and gentle idle waves, interactive ripples, no obvious grid artifacts or shader errors; pause/resume. Homepage test sphere intentionally removed; standalone sphere lift/controls retained.
+- [ ] Compare cold/warm navigation, idle and active ripple responsiveness, canvas 1/0/1, audit, clean status. Performance improvement not measured yet.
+
+## V0.1-A3 pending
+- [ ] build/dev/preview; full-width deck, near-flush water, centered legible title, stronger blue and directional shadows; hover/click/drag, pause, mobile touch; standalone original unchanged; route cycling, audit, clean status. Verify font fallback offline. Record any remaining visual/performance issue for later refinement.
+
+## V0.1-B1 pending
+- [ ] Build/dev/preview; toggle day/night repeatedly, same canvas, geometry, water movement and interaction, legible text, no shader errors; theme retained when navigating away and back; paused theme switch redraws; standalone unchanged; audit and clean status. Compare performance with A3; tile seam remains open.
+
+## V0.1-B2 pending
+- [ ] Build/dev/preview; smooth reversible day/night including quick repeated toggles, paused mode, reduced-motion preference; same canvas identity; unchanged water interaction and geometry; navigation away/back retains selected theme; no mismatched exterior CSS grid; compare perceived performance and record FPS if available; standalone pool unchanged; audit and clean status. Upper water-edge grid and exact full-page tile alignment deferred; do not claim measured GPU improvement without data.

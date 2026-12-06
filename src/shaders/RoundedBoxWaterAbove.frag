@@ -1,3 +1,8 @@
+#ifdef STAGEY_VISUAL
+#define STAGEY_RIM_Y 0.018
+#else
+#define STAGEY_RIM_Y (2.0 / 12.0)
+#endif
 precision highp float;
 
 /**
@@ -24,7 +29,12 @@ const float IOR_AIR = 1.0;
 const float IOR_WATER = 1.333;
 
 // Water color tints for light absorption simulation
-const vec3 abovewaterColor = vec3(0.25, 1.0, 1.25); // Looking down
+#ifdef STAGEY_VISUAL
+const vec3 abovewaterColor = vec3(0.22, 0.68, 1.0);
+#else
+const vec3 abovewaterColor = vec3(0.25, 1.0, 1.25);
+#endif
+ // Looking down
 const vec3 underwaterColor = vec3(0.4, 0.9, 1.0); // Looking up
 const float torusKnotShadowRadius = 0.13;
 
@@ -421,14 +431,20 @@ vec3 getTorusKnotColor(vec3 point, vec3 center) {
 }
 
 vec3 getWallColor(vec3 point) {
+  #ifdef STAGEY_VISUAL
+  float scale = 0.30;
+#else
   float scale = 0.5;
+#endif
   vec3 wallColor;
   vec3 normal;
   vec2 uv;
   getRoundedBoxNormalAndUV(point, cornerRadius, normal, uv);
   wallColor = texture2D(tiles, uv).rgb;
 
+  #ifndef STAGEY_VISUAL
   scale /= max(length(point), 1.0);
+#endif
   if (sphereEnabled) {
     for (int i = 0; i < MAX_SPHERES; i++) {
       if (i >= sphereCount) break;
@@ -465,13 +481,18 @@ vec3 getWallColor(vec3 point) {
         vec2(0.5 / poolWidth, 0.5 / poolLength) +
         0.5
     );
+    #ifdef STAGEY_VISUAL
+    float direct = smoothstep(0.025, 0.12, min(poolWidth - abs(point.x - point.y * refractedLight.x / refractedLight.y), poolLength - abs(point.z - point.y * refractedLight.z / refractedLight.y)));
+    scale += diffuse * direct * (0.18 + min(pow(max(caustic.r, 0.0), 1.35) * 2.8, 1.15) * caustic.g);
+#else
     scale += diffuse * caustic.r * 2.0 * caustic.g;
+#endif
   } else {
     vec2 t = intersectRoundedBox(point, refractedLight, cornerRadius);
     diffuse *=
       1.0 /
       (1.0 +
-        exp(-200.0 / (1.0 + 10.0 * (t.y - t.x)) * (point.y + refractedLight.y * t.y - 2.0 / 12.0)));
+        exp(-200.0 / (1.0 + 10.0 * (t.y - t.x)) * (point.y + refractedLight.y * t.y - STAGEY_RIM_Y)));
     scale += diffuse * 0.5;
   }
   return wallColor * scale;
@@ -592,7 +613,7 @@ vec3 getSurfaceRayColor(vec3 origin, vec3 ray, vec3 waterColor) {
     vec2 t = intersectRoundedBox(origin, ray, cornerRadius);
     vec3 hit = origin + ray * t.y;
     // Lower part of the walls above the water has tile textures
-    if (hit.y < 2.0 / 12.0) {
+    if (hit.y < STAGEY_RIM_Y) {
       color = getWallColor(hit);
     } else // Upper part gets the sky cubemap and a sun specular glow
     {
@@ -605,6 +626,23 @@ vec3 getSurfaceRayColor(vec3 origin, vec3 ray, vec3 waterColor) {
   if (ray.y < 0.0) color *= waterColor;
   return color;
 }
+
+#ifdef STAGEY_VISUAL
+uniform float visualTime;
+uniform float nightMix;
+// Directional micro-wave slopes in world coordinates, shared by optical passes.
+vec2 ambientSlope(vec2 p) {
+  vec2 d1 = vec2(0.80, 0.60);
+  vec2 d2 = vec2(-0.38, 0.925);
+  vec2 d3 = vec2(0.96, -0.28);
+  vec2 d4 = vec2(0.20, 0.98);
+  p += vec2(sin(p.y*5.0+visualTime*0.5), cos(p.x*4.0-visualTime*0.4))*0.045;
+  return -0.038 * d1 * cos(dot(p,d1)*24.0 - visualTime*1.8)
+         -0.030 * d2 * cos(dot(p,d2)*31.0 + visualTime*1.45)
+         -0.013 * d3 * cos(dot(p,d3)*43.0 - visualTime*2.2)
+         -0.009 * d4 * cos(dot(p,d4)*57.0 + visualTime*2.7);
+}
+#endif
 
 void main() {
   // 1. Boundary clipping: Discard fragments outside the rounded box corners
@@ -622,13 +660,18 @@ void main() {
   vec4 info = texture2D(water, coord);
 
   // 3. Advection refinement loop to compute a smooth water normal displacement
+  #ifndef STAGEY_VISUAL
   for (int i = 0; i < 5; i++) {
     coord = clamp(coord + info.ba * 0.005, 0.0, 1.0);
     info = texture2D(water, coord);
   }
 
+#endif
   // Reconstruct surface normal from heights/derivatives (normal.y = vertical component)
   vec2 slope = clamp(info.ba, vec2(-0.999), vec2(0.999));
+#ifdef STAGEY_VISUAL
+  slope += ambientSlope(vPosition.xz);
+#endif
   float slopeLengthSq = min(dot(slope, slope), 0.999);
   vec3 normal = normalize(vec3(slope.x, sqrt(max(0.001, 1.0 - slopeLengthSq)), slope.y));
   vec3 incomingRay = normalize(vPosition - eye);
@@ -638,7 +681,11 @@ void main() {
   vec3 refractedRay = refract(incomingRay, normal, IOR_AIR / IOR_WATER);
 
   // Fresnel approximation: determines how reflective the surface is based on viewing angle
+  #ifdef STAGEY_VISUAL
+  float fresnel = mix(0.025, 1.0, pow(1.0 - clamp(dot(normal, -incomingRay), 0.0, 1.0), 5.0));
+#else
   float fresnel = mix(0.25, 1.0, pow(1.0 - dot(normal, -incomingRay), 3.0));
+#endif
 
   // Trace the paths of reflected and refracted light rays
   vec3 reflectedColor = getSurfaceRayColor(vPosition, reflectedRay, abovewaterColor);
@@ -677,5 +724,28 @@ void main() {
   }
 
   // Final composite color is a mix of refraction and reflection based on the Fresnel coefficient
+#ifdef STAGEY_VISUAL
+  // Broad and tight sun lobes, derived from the actual simulated normal.
+  // Keep highlights bounded and do not replace the refracted tile image.
+  float alignment = max(0.0, dot(reflectedRay, light));
+  float sunlight = 0.022 * pow(alignment, 48.0) + 0.055 * pow(alignment, 240.0);
+  vec3 daylight = mix(refractedColor, reflectedColor, fresnel);
+  vec3 dayColor = daylight + sunlight * vec3(1.0, 0.96, 0.86);
+  if (nightMix <= 0.0) {
+    gl_FragColor = vec4(dayColor, 1.0);
+    return;
+  }
+  // Night uses the same refracted ray and animated normals, not a second scene.
+  vec2 edge = vec2(poolWidth, poolLength) - abs(vPosition.xz);
+  float edgeDist = min(edge.x, edge.y);
+  float perimeter = exp(-max(edgeDist, 0.0) * 15.0);
+  float glow = exp(-max(edgeDist, 0.0) * 3.8);
+  float shimmer = 0.55 + 0.45 * clamp(daylight.b, 0.0, 1.0);
+  vec3 nightColor = daylight * vec3(0.20, 0.43, 0.58) + vec3(0.008, 0.027, 0.055);
+  nightColor += vec3(0.025, 0.25, 0.35) * glow * shimmer;
+  nightColor += vec3(0.07, 0.42, 0.55) * perimeter * shimmer;
+  gl_FragColor = vec4(mix(dayColor, nightColor, nightMix), 1.0);
+#else
   gl_FragColor = vec4(mix(refractedColor, reflectedColor, fresnel), 1.0);
+#endif
 }
