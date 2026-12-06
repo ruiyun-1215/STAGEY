@@ -18,9 +18,9 @@ export function itemContext(item:LostItem){
  const venue=venues.find(v=>v.id===session?.venueId);
  return {session,concert,venue};
 }
-export function searchLostItems(query:string,concertId:string,venueId:string,category:string,status:string,sort:string){
+export function searchLostItems(query:string,concertId:string,venueId:string,category:string,status:string,sort:string,items:LostItem[]=lostItems){
  const q=query.trim().toLowerCase();
- return lostItems.filter(item=>{
+ return items.filter(item=>{
   const {concert,venue}=itemContext(item);
   return (!concertId||concert?.id===concertId)&&(!venueId||venue?.id===venueId)&&(!category||item.category===category)&&(!status||item.status===status)&&[item.name,item.id,item.description,item.area,concert?.artist,concert?.title,venue?.name,item.foundDate].join(' ').toLowerCase().includes(q);
  }).sort((a,b)=>(sort==='old'?a.foundDate.localeCompare(b.foundDate):b.foundDate.localeCompare(a.foundDate))||a.id.localeCompare(b.id));
