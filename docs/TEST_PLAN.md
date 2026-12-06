@@ -119,3 +119,16 @@
 - [ ] Pay two-ticket order: exactly two distinct stable IDs; one-ticket order adds one; refresh and navigate without duplicates.
 - [ ] Ticket detail matches paid order; direct invalid ID safe; clear demo orders removes associated tickets.
 - [ ] Existing paid D order automatically appears; day/night, preview, build, audit and pool regression.
+
+## V0.4-A pending
+- [ ] Camera toy/header/mini navigation opens seat page; default Taipei Arena; all four venues have distinct schematic layouts; selecting venue clears previous session.
+- [ ] A/B/C map and buttons stay synchronized, keyboard Enter/Space, refresh/back/forward; no session means no prices.
+- [ ] LUMINA SES001/SES008 detail links and ticket links carry correct venue/session/zone; prices 5200/3800/2800 vs 5400/4000/3000, sold stock zero; paid/pending orders reduce stock and expired holds restore it.
+- [ ] Invalid/mismatched URL context safe, no unrelated prices; day/night, narrow viewport, build/dev/preview/audit, pool and booking regression. 3D and photos deferred.
+
+## V0.4-B pending
+- [ ] Taipei Arena opt-in preview; overview drag/zoom and reset; first-person A/B/C and left/center/right visibly differ; no seat inventory change.
+- [ ] Other venues remain 2D; switch back, close/reopen, navigate away/back, resize, day/night, WebGL failure fallback; no repeated canvas or console errors. Build/dev/preview/audit and existing pool/booking/ticket regression.
+
+## V0.4-C pending
+- [ ] DAYBREAK SES007 A/B/C upload own nonpersonal raster test image, consent required; future session blocked, invalid format/oversize rejected; pending not public, approve appears in matching gallery, reject remains hidden, delete removes, reload persists; venue/zone/session filter isolation; storage cap and storage failure handled; day/night, mobile, build/dev/preview/audit and pool/3D/booking regression.

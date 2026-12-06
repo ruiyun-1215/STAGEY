@@ -8,6 +8,7 @@ import { FeaturePage, NotFoundPage } from './pages/FeaturePage';
 import { ConcertsPage, ConcertDetailPage } from './pages/ConcertsPage';
 import { TicketsPage } from './pages/TicketsPage';
 import { OrderPage } from './pages/OrderPage';
+import { SeatViewPage } from './pages/SeatViewPage';
 import { BookingPage } from './pages/BookingPage';
 import { usePageEntrance } from './animations/usePageEntrance';
 
@@ -46,7 +47,8 @@ export function App() {
         <Route path="/tickets/:ticketId" element={<TicketsPage />} />
         <Route path="/orders" element={<OrderPage />} />
         <Route path="/orders/:orderId" element={<OrderPage />} />
-        {pages.filter(page => page.path !== '/' && page.path !== '/concerts').map(page => <Route key={page.path} path={page.path} element={<FeaturePage title={page.title} description={page.description} />} />)}
+        <Route path="/seat-view" element={<SeatViewPage />} />
+        {pages.filter(page => page.path !== '/' && page.path !== '/concerts' && page.path !== '/seat-view').map(page => <Route key={page.path} path={page.path} element={<FeaturePage title={page.title} description={page.description} />} />)}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </main>

@@ -22,6 +22,7 @@ export function TicketsPage(){
  <p>{c?.session.date} · {c?.venue.name}</p><p>{c?.zones.find(z=>z.id===t.zoneId)?.label} · 一般全票</p>
  <p>票面金額：{money(t.unitPrice)}</p><p>狀態：已出票（模擬）</p>
  <p>票券編號：<code style={{overflowWrap:'anywhere'}}>{t.id}</code></p>
+ {c&&<p><Link to={"/seat-view?"+new URLSearchParams({concert:t.concertId,session:t.sessionId,venue:c.venue.id,zone:t.zoneId.slice(-1)})}>查看票券座位視角</Link></p>}
  {selected?<><p>本票券使用文字 DEMO 識別碼，尚未提供可掃描 QR Code 或驗票服務。</p><Link to={'/orders/'+encodeURIComponent(t.orderId)}>查看來源訂單</Link></>:<Link to={'/tickets/'+encodeURIComponent(t.id)}>查看票券詳細資訊 →</Link>}
  </article>;
  })}
