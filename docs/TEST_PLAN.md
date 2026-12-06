@@ -97,3 +97,8 @@
 - [ ] Build/dev/preview, western and asian toy links prefilter correctly (3 western concerts / 4 sessions; 4 asian concerts / 4 sessions); header all shows 8 sessions.
 - [ ] Search LUMINA yields 2 sessions, venue/date/status combinations, price ascending, empty result, reset, refresh and browser history; four statuses visible across fixtures.
 - [ ] Detail direct URL, selected session, invalid ID, disabled purchase, day/night contrast, narrow viewport, keyboard, homepage return and original pool.html, audit and clean status.
+
+## V0.3-B pending
+- [ ] LUMINA SES001/SES008 switch updates date, status, A/B/C price and mock stock; invalid or mismatched session falls back within same concert; direct detail refresh and invalid concert ID.
+- [ ] Search/filter -> detail -> switch session -> return retains original filters; browser back/forward; header highlights concert detail; typing does not replay entrance animation.
+- [ ] Seat-view link carries concert/session/venue IDs (destination remains placeholder); purchase disabled in all statuses with accurate message; no actual payment. Day/night, mobile, keyboard, pool return, build/dev/preview/audit.

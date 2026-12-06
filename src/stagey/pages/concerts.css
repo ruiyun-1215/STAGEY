@@ -38,3 +38,21 @@
 .concert-session[data-selected="true"] { border:2px solid var(--concert-accent); }
 @media(max-width:1000px){.concert-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:400px){.concert-filter-grid{grid-template-columns:1fr;}}
+
+/* V0.3-B: detail content; shared theme and responsive layout. */
+.concert-detail-hero,.concert-detail-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; align-items:start; }
+.concert-detail-hero .concert-poster { border-radius:.8rem; }
+.concert-detail-hero h2 { font-size:1.1rem; }
+.concert-detail h2 { margin-top:1.2rem; }
+.concert-session-list { display:grid; gap:.5rem; margin-bottom:1rem; }
+.concert-page button.concert-session { text-align:left; margin:0; width:100%; }
+.concert-panel { min-width:0; padding:1rem; margin-bottom:1rem; border:1px solid var(--concert-line); border-radius:.8rem; background:var(--concert-card); }
+.concert-panel h2 { margin:0 0 .8rem; font-size:1.2rem; }
+.concert-zone-map { display:grid; gap:.4rem; text-align:center; margin:1rem 0; }
+.concert-zone-map div { padding:.6rem; border-radius:.4rem; background:#dceef6; color:#183b4e; }
+.concert-zone-map div:first-child { background:#145a83; color:white; }
+.concert-price-list>div { display:grid; grid-template-columns:1fr auto; gap:.2rem .5rem; padding:.65rem 0; border-bottom:1px solid var(--concert-line); }
+.concert-price-list small { grid-column:1/-1; color:var(--concert-muted); }
+.concert-purchase { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
+.concert-purchase p { margin:.3rem 0 0; }
+@media(max-width:1000px){.concert-detail-hero,.concert-detail-columns{grid-template-columns:1fr;}}

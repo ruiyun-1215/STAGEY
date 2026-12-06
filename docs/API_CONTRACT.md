@@ -15,3 +15,6 @@ JSON、穩定ID、ISO日期、TWD整數金額；統一錯誤碼及HTTP狀態，�
 
 ## V0.3-A mock read model
 Client-only fixtures and synchronous service; no actual HTTP API. Concert, Venue and EventSession use stable IDs; ISO calendar date and integer TWD minimum price. Listing returns one row per session with joined concert/venue. Region western/asian; status on/soon/sold/ended are explicit fictional fixture values, not live availability. Query filters region, keyword, venue ID, month, status, sort. Detail uses concert ID and optional session ID. Future server adapter and timestamps/availability validation pending.
+
+## V0.3-B mock detail extension
+TicketZone has stable session-scoped id, label, integer TWD price, available count; generated fixtures only, zero available outside on status. Max 2 per concert across sessions is a proposed demo rule, not enforced until transaction implementation. Seat-view links carry concert, session and venue IDs; destination implementation pending. Server must validate IDs and inventory independently.

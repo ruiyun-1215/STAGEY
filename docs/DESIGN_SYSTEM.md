@@ -51,3 +51,6 @@ User approved four replacements: pink over-ear headphones, lavender heart lights
 
 ### V0.3-A
 Keep persistent pool and mini navigation. Concert listing uses responsive poster cards, original typographic gradient demo artwork, shared day/night theme, labelled controls and keyboard links. V0.9 retains immersive transitions, title hierarchy, clay/water detail and performance polish.
+
+### V0.3-B
+Detail hero, selectable session buttons, responsive price/venue panels, labelled schematic stage/zone layout (not real seating), status-specific disabled purchase control. Preserve prior list query on return. No final artwork changes.

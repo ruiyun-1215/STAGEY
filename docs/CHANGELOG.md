@@ -78,3 +78,7 @@
 ## V0.3-A · 2026-12-06
 - V0.2-B2 local build 2.44s, 177 modules; user accepted models and canvas identity; PR #7 merged at 2900b50. Transition polish remains open.
 - Add fictional concert/venue/session fixtures, pure listing service, region/query/venue/month/status filters, sorting, responsive cards and preliminary ID detail route. One card per session. No new dependencies or actual sales. Local build/runtime pending.
+
+## V0.3-B · 2026-12-06
+- A local build confirmed 181 modules, 2.80s, dev 369ms; user reports functional tests passed, screenshots confirm day/night, 8 sessions, LUMINA 2, selected detail. Bundle warning remains.
+- Add fictional descriptions, session selection, per-session ticket zone IDs/prices/stock, venue notes, schematic zone layout, seat-view context link, purchase rules and status messages. Purchase disabled until C. Preserve list filters on return; avoid entrance animation on query changes. Local build/runtime pending.
