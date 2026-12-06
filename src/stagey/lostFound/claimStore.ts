@@ -6,7 +6,7 @@ export interface ClaimRecord {
  id:string; itemId:string; memberId:string; lostTime:string; lostPlace:string; feature:string; result:ClaimResult; createdAt:number;
 }
 export interface ClaimNotice {
- id:string; claimId:string; memberId:string; itemId:string; createdAt:number; message:string;
+ id:string; claimId:string; memberId:string; itemId:string; createdAt:number; message:string; readAt?:number;
 }
 interface ClaimState { claims:ClaimRecord[]; notices:ClaimNotice[] }
 const key='stagey.lostFound.v1';
@@ -40,4 +40,12 @@ export function submitClaim(input:{itemId:string;memberId:string;lostTime:string
  if(result==='matched')notices.push({id:crypto.randomUUID(),claimId:record.id,memberId:record.memberId,itemId:item.id,createdAt:now,message:'模擬核對成功：'+item.name+'。請依示範領取通知至'+(itemContext(item).venue?.name??'場館')+'服務台核對並領取。此非真實領取通知。'});
  localStorage.setItem(key,JSON.stringify({claims:[...state.claims,record],notices}));
  return record;
+}
+
+export function markClaimNoticeRead(id:string,memberId:string){
+ const state=readClaims();
+ const notice=state.notices.find(n=>n.id===id&&n.memberId===memberId);
+ if(!notice)throw new Error('找不到此會員的領取通知。');
+ if(notice.readAt)return;
+ localStorage.setItem(key,JSON.stringify({...state,notices:state.notices.map(n=>n.id===id&&n.memberId===memberId?{...n,readAt:Date.now()}:n)}));
 }
