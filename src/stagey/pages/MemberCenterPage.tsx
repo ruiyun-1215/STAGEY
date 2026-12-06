@@ -1,3 +1,4 @@
+import { useDemoMember, setDemoMember } from '../member/demoMember';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getBookingContext } from '../concerts/bookingService';
@@ -11,8 +12,8 @@ import './concerts.css';
 import './memberCenter.css';
 
 export function MemberCenterPage() {
-  const [params, setParams] = useSearchParams();
-  const member = params.get('member') === DEMO_OTHER_ID ? DEMO_OTHER_ID : DEMO_OWNER_ID;
+  const [params] = useSearchParams();
+  const member = useDemoMember();
   const view = params.get('view');
   const label = member === DEMO_OTHER_ID ? 'B' : 'A';
   const orders = useOrders();
@@ -51,13 +52,11 @@ export function MemberCenterPage() {
     <p className="concert-eyebrow">STAGEY LIVE SERIES · DEMO</p>
     <h1>My STAGEY</h1>
     <p>你的每一場熱愛，都在這裡。</p>
-    <p className="concert-disclaimer">課堂 DEMO：示範會員並非真實登入，資料僅儲存於本瀏覽器。一般購票目前預設會員 A；全站會員身分一致性將於 V0.7-D 整合。</p>
+    <p className="concert-disclaimer">課堂 DEMO：示範會員並非真實登入，資料僅儲存於本瀏覽器。全站功能共用目前示範會員。</p>
     <section className="concert-panel member-profile">
       <div className="member-welcome"><span className="member-avatar" aria-hidden="true">🐤</span><div><h2>Hello, Member {label}!</h2><p>{member} · 示範會員</p></div></div>
       <label>目前示範會員<select value={member} onChange={e => {
-        const next = new URLSearchParams(params);
-        next.set('member', e.target.value);
-        setParams(next, { replace: true });
+        setDemoMember(e.target.value);
       }}><option value={DEMO_OWNER_ID}>會員 A</option><option value={DEMO_OTHER_ID}>會員 B</option></select></label>
     </section>
     {(view==='claims'||view==='photos'||view==='notices') ? <MemberAftercare key={member+view} member={member} view={view} onChange={()=>refresh(n=>n+1)}/> : <>

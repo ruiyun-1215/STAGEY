@@ -1,3 +1,4 @@
+import { useDemoMember } from '../member/demoMember';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { concerts, sessions, venues, money, statusLabels } from '../concerts/concertData';
@@ -12,7 +13,7 @@ const ArenaPreview = lazy(() => import('../seats/ArenaPreview'));
 
 export function SeatViewPage(){
  const [params,setParams]=useSearchParams();
- const member=params.get('member')==='DEMO-B'?'DEMO-B':'DEMO-A';
+ const member=useDemoMember();
  const orders=useOrders();
  const [show3D,setShow3D]=useState(false);
  const [now,setNow]=useState(Date.now);

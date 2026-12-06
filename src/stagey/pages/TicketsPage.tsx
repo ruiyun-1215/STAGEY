@@ -1,3 +1,4 @@
+import { useDemoMember } from '../member/demoMember';
 import { Link,useParams,useSearchParams } from 'react-router-dom';
 import { useOrders } from '../concerts/orderStore';
 import { listTickets } from '../concerts/ticketService';
@@ -7,7 +8,7 @@ import './concerts.css';
 export function TicketsPage(){
  const {ticketId}=useParams();
  const [params]=useSearchParams();
- const member=params.get('member')==='DEMO-B'?'DEMO-B':'DEMO-A';
+ const member=useDemoMember();
  const suffix='?member='+member;
  const tickets=listTickets(useOrders()).filter(t=>t.ownerId===member);
  const selected=tickets.find(t=>t.id===ticketId);

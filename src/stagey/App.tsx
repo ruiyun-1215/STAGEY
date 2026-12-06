@@ -1,3 +1,4 @@
+import { useDemoMember, setDemoMember } from './member/demoMember';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { pages } from './router/routes';
@@ -17,6 +18,7 @@ import { usePageEntrance } from './animations/usePageEntrance';
 
 export function App() {
   const { pathname, search } = useLocation();
+  const member=useDemoMember();
   const home = pathname === '/';
   const main = usePageEntrance(pathname);
   const transition = usePoolTransition(home);
@@ -33,6 +35,7 @@ export function App() {
       <nav aria-label="主要導覽">
         {pages.map(page => <NavLink key={page.path} to={page.path} end={page.path !== '/concerts'}>{page.label}</NavLink>)}
       </nav>
+      <label>示範會員 <select aria-label="全站示範會員" value={member} onChange={e=>setDemoMember(e.target.value)}><option value="DEMO-A">會員 A</option><option value="DEMO-B">會員 B</option></select></label>
       <button className="theme-toggle" type="button" aria-pressed={theme === 'night'} onClick={() => setTheme(current => current === 'day' ? 'night' : 'day')}>
         {theme === 'day' ? '夜間介面' : '日間介面'}
       </button>
@@ -41,7 +44,7 @@ export function App() {
       <div className="stagey-home persistent-pool" hidden={!home} inert={!home}><PoolScene theme={theme} active={home} /></div>
       {!home && <aside className="mini-pool" aria-label="泳池功能導覽"><Link className="mini-home" to="/">← 泳池首頁</Link><div className="mini-water">{toyEntries.map((toy,i)=><NavLink key={toy.path} to={toy.path} end className={({isActive})=>`mini-entry${isActive && (!toy.path.startsWith("/concerts?") || new URLSearchParams(toy.path.split("?")[1]).get("region") === new URLSearchParams(search).get("region")) ? " selected" : ""}`}><span className="mini-icon" aria-hidden="true" style={{backgroundColor:"#"+toy.color.toString(16).padStart(6,"0")}}>{["🎧","♥","📷","🎟","🛟","🐤"][i]}</span><span>{toy.label}</span></NavLink>)}</div></aside>}
       <main id="stagey-main" tabIndex={-1} ref={main} hidden={home}>
-      <Routes>
+      <Routes key={member}>
         <Route path="/" element={null} />
         <Route path="/concerts" element={<ConcertsPage />} />
         <Route path="/concerts/:id" element={<ConcertDetailPage />} />

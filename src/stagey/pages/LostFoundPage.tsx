@@ -1,3 +1,4 @@
+import { useDemoMember, setDemoMember } from '../member/demoMember';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { concerts, venues } from '../concerts/concertData';
@@ -16,7 +17,7 @@ export function LostFoundPage(){
  const [draft,setDraft]=useState(query);
  const composing=useRef(false);
  useEffect(()=>{if(!composing.current)setDraft(query);},[query]);
- const member=params.get('member')===DEMO_OTHER_ID?DEMO_OTHER_ID:DEMO_OWNER_ID;
+ const member=useDemoMember();
  const view=params.get('view')==='history'?'history':params.get('view')==='notices'?'notices':'catalog';
  const [noticeError,setNoticeError]=useState('');
  const navigateView=(value:string,id?:string)=>{const next=new URLSearchParams(params);next.delete('item');if(value==='catalog')next.delete('view');else next.set('view',value);if(id)next.set('item',id);setParams(next);};
@@ -32,7 +33,7 @@ export function LostFoundPage(){
  return <section className="concert-page">
  <p className="concert-eyebrow">STAGEY LIVE SERIES · DEMO</p><h1>Lost &amp; Found</h1><p>官方失物公告與認領</p>
  <p className="concert-disclaimer">課堂 DEMO：所有失物與拾獲資訊均為虛構，不代表場館官方公告。詳細辨識特徵不公開；核對與通知僅在本瀏覽器模擬。</p>
- <div className="concert-panel"><p><Link to={"/account?member="+member+"&view="+(view==='notices'?'notices':'claims')}>返回會員中心</Link></p><label>目前示範會員<select value={member} onChange={e=>set('member',e.target.value)}><option value={DEMO_OWNER_ID}>會員 A</option><option value={DEMO_OTHER_ID}>會員 B</option></select></label></div>
+ <div className="concert-panel"><p><Link to={"/account?member="+member+"&view="+(view==='notices'?'notices':'claims')}>返回會員中心</Link></p><label>目前示範會員<select value={member} onChange={e=>{setFormOpen(false);setResult(null);setNoticeError('');setDemoMember(e.target.value);}}><option value={DEMO_OWNER_ID}>會員 A</option><option value={DEMO_OTHER_ID}>會員 B</option></select></label></div>
  {snapshot.error&&<p role="alert" className="concert-disclaimer">{snapshot.error}</p>}
  <div className="concert-tabs" aria-label="失物招領功能">
  <button type="button" aria-pressed={view==='catalog'} onClick={()=>navigateView('catalog')}>官方失物公告</button>

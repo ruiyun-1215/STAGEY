@@ -32,23 +32,24 @@ export function usedCount(list:DemoOrder[],concertId:string,memberId=DEMO_OWNER_
 // Refunded tickets remain allocated to the separate official release pool.
 export function reservedCount(list:DemoOrder[],zoneId:string){return activeOrders(list).filter(o=>o.zoneId===zoneId&&!o.releaseSourceId).reduce((n,o)=>n+o.quantity,0);}
 export function expireOrders(){const now=Date.now();if(orders.some(o=>o.status==='pending'&&o.expiresAt<=now))publish(orders.map(o=>o.status==='pending'&&o.expiresAt<=now?{...o,status:'expired'}:o));}
-export function createOrder(quote:BookingQuote,simulatedExisting:number,requestId:string){
+export function createOrder(quote:BookingQuote,simulatedExisting:number,requestId:string,memberId=DEMO_OWNER_ID){
+ if(![DEMO_OWNER_ID,DEMO_OTHER_ID].includes(memberId))throw new Error('無效示範會員。');
  expireOrders();
- const duplicate=orders.find(o=>o.id===requestId);if(duplicate)return duplicate;
- const result=validateSelection(quote,usedCount(orders,quote.concertId)+simulatedExisting);
+ const duplicate=orders.find(o=>o.id===requestId);if(duplicate){if((duplicate.ownerId??DEMO_OWNER_ID)!==memberId)throw new Error('訂單不屬於目前示範會員。');return duplicate;}
+ const result=validateSelection(quote,usedCount(orders,quote.concertId,memberId)+simulatedExisting);
  if(!result.ok)throw new Error(result.message);
  const checked=result.quote;
  const {zoneId}=checked;
  const base=getBookingContext(checked.concertId,checked.sessionId)?.zones.find(z=>z.id===zoneId)?.available??0;
  if(reservedCount(orders,zoneId)+checked.quantity>base)throw new Error('模擬庫存不足。');
  const now=Date.now();
- const order:DemoOrder={...checked,id:requestId,status:'pending',createdAt:now,expiresAt:now+5*60*1000,paymentAttempts:0,lastPayment:'none'};
+ const order:DemoOrder={...checked,id:requestId,ownerId:memberId,status:'pending',createdAt:now,expiresAt:now+5*60*1000,paymentAttempts:0,lastPayment:'none'};
  publish([...orders,order]);return order;
 }
-export function actOnOrder(id:string,action:'success'|'failure'|'cancel'){
+export function actOnOrder(id:string,action:'success'|'failure'|'cancel',memberId=DEMO_OWNER_ID){
  expireOrders();
  const order=orders.find(o=>o.id===id);
- if(!order||order.status!=='pending')throw new Error('此訂單已不可操作。');
+ if(!order||(order.ownerId??DEMO_OWNER_ID)!==memberId||order.status!=='pending')throw new Error('此訂單已不可操作。');
  const next:DemoOrder=action==='cancel'?{...order,status:'cancelled'}:action==='success'?{...order,status:'paid',paymentAttempts:order.paymentAttempts+1,lastPayment:'success'}:{...order,paymentAttempts:order.paymentAttempts+1,lastPayment:'failed'};
  publish(orders.map(o=>o.id===id?next:o));
 }
