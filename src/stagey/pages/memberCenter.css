@@ -1,0 +1,20 @@
+/* V0.7-A: functional layout; final art direction is deferred. */
+.member-welcome{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
+.member-welcome h2,.member-welcome p{margin:0}
+.member-avatar,.member-icon{display:grid;place-items:center;flex:none;color:#183b4e;background:#f7e294;border-radius:35%;width:3rem;height:3rem;font-size:1.5rem}
+.member-avatar{width:4rem;height:4rem;font-size:2rem;border-radius:50%}
+.member-summary,.member-services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+.member-summary .concert-panel,.member-services .concert-panel{margin:0;min-width:0}
+.member-summary a{display:flex;flex-direction:column;gap:.25rem;text-decoration:none}
+.member-summary strong{font-size:1.8rem;line-height:1.3}
+.member-services{grid-template-columns:repeat(2,minmax(0,1fr))}
+.member-service{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem}
+.member-service h3,.member-service p{margin:0}
+.member-service p{color:var(--concert-muted)}
+.member-service a{margin-top:auto;padding-top:.35rem}
+.member-icon[data-color="pink"]{background:#f3b6c6}
+.member-icon[data-color="purple"]{background:#c2b6e9}
+.member-icon[data-color="peach"]{background:#ffd0b3}
+.member-icon[data-color="orange"]{background:#f4bf93}
+.member-icon[data-color="mint"]{background:#b0dfcf}
+@media(max-width:520px){.member-summary,.member-services{grid-template-columns:1fr}}

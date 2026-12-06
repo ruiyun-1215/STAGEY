@@ -4,13 +4,14 @@ import { pages } from './router/routes';
 import { PoolScene } from './components/PoolScene';
 import { toyEntries } from './scene/FloatingToys';
 import { usePoolTransition } from './animations/usePoolTransition';
-import { FeaturePage, NotFoundPage } from './pages/FeaturePage';
+import { NotFoundPage } from './pages/FeaturePage';
 import { ConcertsPage, ConcertDetailPage } from './pages/ConcertsPage';
 import { TicketsPage } from './pages/TicketsPage';
 import { OrderPage } from './pages/OrderPage';
 import { SeatViewPage } from './pages/SeatViewPage';
 import { TicketExchangePage } from './pages/TicketExchangePage';
 import { LostFoundPage } from './pages/LostFoundPage';
+import { MemberCenterPage } from './pages/MemberCenterPage';
 import { BookingPage } from './pages/BookingPage';
 import { usePageEntrance } from './animations/usePageEntrance';
 
@@ -52,8 +53,8 @@ export function App() {
         <Route path="/seat-view" element={<SeatViewPage />} />
         <Route path="/exchange" element={<TicketExchangePage />} />
         <Route path="/lost-found" element={<LostFoundPage />} />
-        {pages.filter(page => page.path !== '/' && page.path !== '/concerts' && page.path !== '/seat-view' && page.path !== '/exchange' && page.path !== '/lost-found').map(page => <Route key={page.path} path={page.path} element={<FeaturePage title={page.title} description={page.description} />} />)}
-        <Route path="*" element={<NotFoundPage />} />
+        <Route path="/account" element={<MemberCenterPage />} />
+                <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </main>
     </div>
