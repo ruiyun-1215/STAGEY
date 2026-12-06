@@ -20,7 +20,5 @@ export const poolLayout = {
 // Initial daylight tuning; shared physical simulation remains unchanged.
 export const daylightOptics = {
   sunDirection: [0.28, 0.94, 0.19] as const,
-  ambientDropInterval: 0.38,
-  ambientDropRadius: 0.055,
-  ambientDropStrength: 0.0018,
+  // Continuous directional micro-waves are evaluated in the visual shaders.
 } as const;

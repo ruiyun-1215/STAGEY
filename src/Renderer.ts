@@ -45,7 +45,8 @@ export class Renderer {
     this.caustics = new CausticsPass(
       renderer,
       this.opticsState,
-      this.objectTextures.shadowTarget.texture
+      this.objectTextures.shadowTarget.texture,
+      !!tileTexture.userData.stageyVisual
     );
 
     this.objectRenderResources = {
@@ -71,6 +72,11 @@ export class Renderer {
   /**
    * Resizes offscreen render target buffers on viewport window resolution adjustments.
    */
+  setVisualTime(time: number) {
+    this.caustics.setVisualTime(time);
+    this.waterSurface.setVisualTime(time);
+  }
+
   setSize(width: number, height: number) {
     this.objectTextures.setSize(width, height);
   }

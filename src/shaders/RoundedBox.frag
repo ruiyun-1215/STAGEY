@@ -371,7 +371,7 @@ vec3 getWallColor(vec3 point) {
         0.5
     );
     #ifdef STAGEY_VISUAL
-    scale += diffuse * (0.12 + min(caustic.r * 1.85, 1.15) * mix(0.65, 1.0, caustic.g));
+    scale += (0.35 + 0.65 * diffuse) * (0.08 + min(caustic.r * 1.65, 0.95) * mix(0.65, 1.0, caustic.g));
 #else
     scale += diffuse * caustic.r * 2.0 * caustic.g;
 #endif
@@ -394,7 +394,7 @@ void main() {
   vec4 info = texture2D(water, vPosition.xz * vec2(0.5 / poolWidth, 0.5 / poolLength) + 0.5);
 #ifdef STAGEY_VISUAL
   float submerged = 1.0 - smoothstep(-0.035, 0.035, vPosition.y - info.r);
-  gl_FragColor.rgb *= mix(vec3(1.0), vec3(0.52, 0.88, 0.98), submerged);
+  gl_FragColor.rgb *= mix(vec3(1.0), vec3(0.39, 0.80, 0.96), submerged);
 #else
   if (vPosition.y < info.r) {
     gl_FragColor.rgb *= underwaterColor * 1.2;

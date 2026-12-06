@@ -38,7 +38,8 @@ export class WaterApp {
   private observer?: ResizeObserver;
   private lastWidth = 0;
   private lastHeight = 0;
-  private ambientElapsed = 0;
+  private visualTime = 0;
+  private simulationDebt = 0;
   private assets?: Awaited<ReturnType<typeof loadSceneAssets>>;
   private readonly events = new AbortController();
   constructor(private readonly host?: HTMLElement, private readonly onError?: (error: unknown) => void) {}
@@ -239,7 +240,7 @@ export class WaterApp {
     this.interaction.connect();
 
     // Generate initial drops to create ambient starting waves
-    this.seedWater();
+    if (!this.host) this.seedWater();
     if (loading && !this.host) loading.innerHTML = '';
     if (!this.host) {
 
@@ -341,24 +342,20 @@ export class WaterApp {
       this.water
     );
 
-    // Small, infrequent ambient disturbances keep real heightfield caustics alive.
-    // No time accumulation while paused; never replay a backlog after a slow frame.
-    if (this.host && !this.interaction.draggingObject) {
-      this.ambientElapsed += Math.min(seconds, 0.05);
-      if (this.ambientElapsed >= daylightOptics.ambientDropInterval) {
-        this.ambientElapsed = 0;
-        this.water.addDrop(
-          (Math.random() * 2 - 1) * 0.84,
-          (Math.random() * 2 - 1) * 0.84,
-          daylightOptics.ambientDropRadius,
-          daylightOptics.ambientDropStrength,
-          poolWidth, poolLength
-        );
+    if (this.host) {
+      const dt = Math.max(0, Math.min(seconds, 0.05));
+      this.visualTime += dt;
+      this.renderer.setVisualTime(this.visualTime);
+      this.simulationDebt = Math.min(this.simulationDebt + dt, 0.05);
+      while (this.simulationDebt >= 1 / 60) {
+        this.water.stepSimulation(poolWidth, poolLength);
+        this.water.stepSimulation(poolWidth, poolLength);
+        this.simulationDebt -= 1 / 60;
       }
+    } else {
+      this.water.stepSimulation(poolWidth, poolLength);
+      this.water.stepSimulation(poolWidth, poolLength);
     }
-    // 2. Solve wave equations (we run it twice per tick to speed up wave propagation velocities)
-    this.water.stepSimulation(poolWidth, poolLength);
-    this.water.stepSimulation(poolWidth, poolLength);
 
     // 3. Recompute wave normals from height derivatives
     this.water.updateNormals(poolWidth, poolLength);

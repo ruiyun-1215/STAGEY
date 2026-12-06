@@ -174,7 +174,7 @@ export class InteractionController {
         this.lastDrop = point.clone();
         this.lastDropTime = time;
       }
-      water.addDrop(point.x / poolWidth, point.z / poolLength, this.dependencies.scopedKeyboard ? 0.045 : 0.03, this.dependencies.scopedKeyboard ? 0.006 : 0.01, poolWidth, poolLength);
+      water.addDrop(point.x / poolWidth, point.z / poolLength, this.dependencies.scopedKeyboard ? 0.065 : 0.03, this.dependencies.scopedKeyboard ? 0.0045 : 0.01, poolWidth, poolLength);
       if (controls.paused) {
         water.updateNormals(poolWidth, poolLength);
         renderer.updateCaustics(water);

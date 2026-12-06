@@ -25,7 +25,7 @@ const float IOR_WATER = 1.333;
 
 // Water color tints for light absorption simulation
 #ifdef STAGEY_VISUAL
-const vec3 abovewaterColor = vec3(0.52, 0.88, 0.98);
+const vec3 abovewaterColor = vec3(0.39, 0.80, 0.96);
 #else
 const vec3 abovewaterColor = vec3(0.25, 1.0, 1.25);
 #endif
@@ -477,7 +477,7 @@ vec3 getWallColor(vec3 point) {
         0.5
     );
     #ifdef STAGEY_VISUAL
-    scale += diffuse * (0.12 + min(caustic.r * 1.85, 1.15) * mix(0.65, 1.0, caustic.g));
+    scale += (0.35 + 0.65 * diffuse) * (0.08 + min(caustic.r * 1.65, 0.95) * mix(0.65, 1.0, caustic.g));
 #else
     scale += diffuse * caustic.r * 2.0 * caustic.g;
 #endif
@@ -621,6 +621,21 @@ vec3 getSurfaceRayColor(vec3 origin, vec3 ray, vec3 waterColor) {
   return color;
 }
 
+#ifdef STAGEY_VISUAL
+uniform float visualTime;
+// Directional micro-wave slopes in world coordinates, shared by optical passes.
+vec2 ambientSlope(vec2 p) {
+  vec2 d1 = vec2(0.80, 0.60);
+  vec2 d2 = vec2(-0.38, 0.925);
+  vec2 d3 = vec2(0.96, -0.28);
+  vec2 d4 = vec2(0.20, 0.98);
+  return -0.024 * d1 * cos(dot(p,d1)*24.0 - visualTime*1.8)
+         -0.020 * d2 * cos(dot(p,d2)*31.0 + visualTime*1.45)
+         -0.013 * d3 * cos(dot(p,d3)*43.0 - visualTime*2.2)
+         -0.009 * d4 * cos(dot(p,d4)*57.0 + visualTime*2.7);
+}
+#endif
+
 void main() {
   // 1. Boundary clipping: Discard fragments outside the rounded box corners
   vec2 absP = abs(vPosition.xz);
@@ -637,13 +652,18 @@ void main() {
   vec4 info = texture2D(water, coord);
 
   // 3. Advection refinement loop to compute a smooth water normal displacement
+  #ifndef STAGEY_VISUAL
   for (int i = 0; i < 5; i++) {
     coord = clamp(coord + info.ba * 0.005, 0.0, 1.0);
     info = texture2D(water, coord);
   }
 
+#endif
   // Reconstruct surface normal from heights/derivatives (normal.y = vertical component)
   vec2 slope = clamp(info.ba, vec2(-0.999), vec2(0.999));
+#ifdef STAGEY_VISUAL
+  slope += ambientSlope(vPosition.xz);
+#endif
   float slopeLengthSq = min(dot(slope, slope), 0.999);
   vec3 normal = normalize(vec3(slope.x, sqrt(max(0.001, 1.0 - slopeLengthSq)), slope.y));
   vec3 incomingRay = normalize(vPosition - eye);
@@ -700,7 +720,7 @@ void main() {
   // Broad and tight sun lobes, derived from the actual simulated normal.
   // Keep highlights bounded and do not replace the refracted tile image.
   float alignment = max(0.0, dot(reflectedRay, light));
-  float sunlight = 0.045 * pow(alignment, 48.0) + 0.16 * pow(alignment, 320.0);
+  float sunlight = 0.022 * pow(alignment, 48.0) + 0.055 * pow(alignment, 240.0);
   vec3 daylight = mix(refractedColor, reflectedColor, fresnel);
   gl_FragColor = vec4(daylight + sunlight * vec3(1.0, 0.96, 0.86), 1.0);
 #else
