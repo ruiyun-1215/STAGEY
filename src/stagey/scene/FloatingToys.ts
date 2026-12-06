@@ -4,7 +4,7 @@ export const toyEntries = [
   { label: '日韓演唱會', path: '/concerts?region=asian', color: 0xb6a1e5 },
   { label: '座位視角', path: '/seat-view', color: 0xa1dbca },
   { label: '官方讓票', path: '/exchange', color: 0xffc2a2 },
-  { label: '失物招領', path: '/lost-found', color: 0xf4d587 },
+  { label: '失物招領', path: '/lost-found', color: 0xf39b65 },
   { label: '會員中心', path: '/account', color: 0xf5dc85 },
 ] as const;
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -18,6 +18,16 @@ export class FloatingToys {
   private readonly box = new RoundedBoxGeometry(1,1,1,3,0.14);
   private readonly cylinder = new THREE.CylinderGeometry(1,1,1,28);
   private readonly ring = new THREE.TorusGeometry(0.135,0.032,12,40);
+  private readonly headband = new THREE.TorusGeometry(0.115,0.025,12,36,Math.PI);
+  private readonly heart = (() => {
+    const h=new THREE.Shape(); h.moveTo(0,-0.095);
+    h.bezierCurveTo(-0.04,-0.065,-0.115,-0.015,-0.115,0.045);
+    h.bezierCurveTo(-0.115,0.115,-0.035,0.125,0,0.065);
+    h.bezierCurveTo(0.035,0.125,0.115,0.115,0.115,0.045);
+    h.bezierCurveTo(0.115,-0.015,0.04,-0.065,0,-0.095);
+    return new THREE.ExtrudeGeometry(h,{depth:0.045,bevelEnabled:true,bevelSize:0.012,bevelThickness:0.012,bevelSegments:3,curveSegments:16});
+  })();
+  private readonly ringStripe = new THREE.TorusGeometry(0.135,0.033,12,10,Math.PI/5);
   private readonly shadowPlane = new THREE.PlaneGeometry(0.53,0.47);
   private readonly shadowTexture: THREE.CanvasTexture;
   private readonly materials = new Map<number, THREE.MeshStandardMaterial>();
@@ -45,27 +55,30 @@ export class FloatingToys {
       const disc=(c:number,x:number,y:number,z:number,r:number,h:number)=>shape(this.cylinder,c,x,y,z,r,h,r);
       const c=entry.color,dark=0x34465b,cream=0xfff3df;
       if(i===0){
-        // Handheld microphone, lying horizontally, with visible grille.
-        block(c,0,0.036,0.062,0.105,0.13,0.24);
-        ball(c,0,0.05,-0.105,0.119,0.108,0.105);
-        ball(0x576174,0,0.105,-0.12,0.097,0.064,0.08);
-        for(let row=0;row<3;row++)for(let col=0;col<5;col++)ball(0xb4b8c3,(col-2)*0.029,0.163-Math.abs(col-2)*0.005,-0.16+row*0.039,0.009,0.005,0.009);
-        block(cream,0,0.104,0.075,0.044,0.012,0.058);
-      }else if(i===1){
-        block(c,0,0.03,0.065,0.086,0.12,0.25);
-        disc(cream,0,0.055,-0.095,0.112,0.15);
-        ball(c,0,0.133,-0.095,0.101,0.047,0.101);
-        for(let k=0;k<5;k++){const a=k*Math.PI*2/5;ball(cream,Math.sin(a)*0.049,0.178,-0.095+Math.cos(a)*0.049,0.029,0.012,0.029);}
-        ball(0xffd78a,0,0.19,-0.095,0.028,0.012,0.028);
-      }else if(i===2){
-        block(c,0,0.04,0.018,0.26,0.12,0.10);
-        for(const x of [-0.083,0.083]){
-          block(c,x,0.045,0,0.143,0.16,0.25);
-          disc(dark,x,0.132,-0.068,0.066,0.038);
-          disc(0x75bdd0,x,0.154,-0.068,0.047,0.012);
-          ball(cream,x-0.015,0.162,-0.085,0.014,0.004,0.014);
-          block(0x78b4a5,x,0.13,0.098,0.12,0.024,0.05);
+        // Over-ear headphones: open U-shaped band and two distinct cushions.
+        const band=shape(this.headband,c,0,0.065,0.025,1.04,1.16,1);band.rotation.x=-Math.PI/2;
+        for(const x of [-0.12,0.12]){
+          block(c,x,0.065,0.025,0.055,0.08,0.10);
+          ball(c,x,0.065,0.075,0.068,0.083,0.093);
+          ball(0x765267,x*0.84,0.105,0.075,0.043,0.049,0.075);
+          ball(cream,x*1.12,0.12,0.075,0.023,0.012,0.045);
         }
+      }else if(i===1){
+        block(c,0,0.035,0.084,0.072,0.105,0.22);
+        block(cream,0,0.09,0.085,0.028,0.012,0.038);
+        const shell=shape(this.heart,cream,0,0.052,-0.078,1,1,1);shell.rotation.x=-Math.PI/2;
+        const inset=shape(this.heart,c,0,0.107,-0.078,0.83,0.83,0.42);inset.rotation.x=-Math.PI/2;
+        ball(0xfff2ff,-0.045,0.147,-0.132,0.021,0.006,0.013);
+      }else if(i===2){
+        block(c,0,0.055,0,0.31,0.13,0.23);
+        block(cream,0,0.12,-0.07,0.30,0.035,0.065);
+        block(c,-0.075,0.06,-0.13,0.09,0.10,0.06);
+        disc(dark,0.018,0.139,0.022,0.091,0.058);
+        disc(cream,0.018,0.173,0.022,0.072,0.016);
+        disc(0x548ca6,0.018,0.187,0.022,0.055,0.016);
+        ball(0xc7efff,-0.002,0.199,0.002,0.019,0.006,0.015);
+        block(dark,-0.10,0.147,-0.074,0.048,0.02,0.028);
+        block(cream,0.105,0.13,-0.125,0.052,0.035,0.034);
       }else if(i===3){
         // Two offset tickets, with visible perforation and embossed marks.
         const back=block(cream,-0.035,0.025,-0.035,0.30,0.095,0.16);back.rotation.y=-0.22;
@@ -73,11 +86,11 @@ export class FloatingToys {
         for(let k=0;k<4;k++)ball(0xa66553,0.105,0.14,0.035+(k-1.5)*0.028,0.006,0.005,0.006);
         for(let k=0;k<3;k++)block(cream,-0.035,0.14,0.005+k*0.026,0.095-k*0.018,0.01,0.012);
       }else if(i===4){
-        block(0xc18b53,0,0.035,0,0.29,0.14,0.23);
-        block(c,0,0.12,-0.018,0.30,0.11,0.205);
-        for(const x of [-0.092,0.092])block(0x9b693d,x,0.18,-0.018,0.035,0.017,0.20);
-        block(0xffe8ad,0,0.17,0.09,0.069,0.05,0.056);
-        ball(dark,0,0.199,0.09,0.014,0.006,0.014);
+        const ring=shape(this.ring,c,0,0.025,0,1.04,1.04,1.2);ring.rotation.x=-Math.PI/2;
+        for(let k=0;k<4;k++){
+          const stripe=shape(this.ringStripe,cream,0,0.025,0,1.04,1.04,1.2);
+          stripe.rotation.set(-Math.PI/2,0,k*Math.PI/2-Math.PI/10);
+        }
       }else{
         // Face angled toward overhead camera, not away from it.
         const ring=shape(this.ring,0xfff1c7,0,0.005,0,1,1,1);ring.rotation.x=-Math.PI/2;
@@ -110,5 +123,5 @@ export class FloatingToys {
   project(camera:THREE.Camera,callback:(i:number,x:number,y:number)=>void){
     this.toys.forEach((g,i)=>{this.projected.copy(g.position);this.projected.y+=0.09;this.projected.project(camera);callback(i,(this.projected.x+1)*50,(1-this.projected.y)*50);});
   }
-  dispose(){this.root.removeFromParent();this.sphere.dispose();this.ring.dispose();this.box.dispose();this.cylinder.dispose();this.shadowPlane.dispose();this.shadowTexture.dispose();this.shadows.forEach(s=>s.material.dispose());this.materials.forEach(m=>m.dispose());}
+  dispose(){this.root.removeFromParent();this.sphere.dispose();this.ring.dispose();this.headband.dispose();this.heart.dispose();this.ringStripe.dispose();this.box.dispose();this.cylinder.dispose();this.shadowPlane.dispose();this.shadowTexture.dispose();this.shadows.forEach(s=>s.material.dispose());this.materials.forEach(m=>m.dispose());}
 }

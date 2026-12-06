@@ -89,3 +89,6 @@
 
 ## V0.2-B1 pending
 - [ ] Build/dev/preview; same canvas reference home → feature → home, no hidden simulation draw, all six mini links including regions, browser back/forward, direct deep link, theme changes while away, mobile navigation, keyboard focus, reduced motion, audit. Compare return hitch and FPS; no claim of full seamless FLIP yet.
+
+## V0.2-B2 pending
+- [ ] Build without CSS syntax warning; verify four new silhouettes day/night, tickets/duck unchanged, hover, contact shadow, all routes and sidebar symbols; verify return canvas identity, rapid navigation, reduced motion, mobile, preview, original pool.html and audit. Confirm animation does not obscure navigation or content; if problematic fall back to B1 entrance. Final art remains deferred.

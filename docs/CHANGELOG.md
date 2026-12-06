@@ -70,3 +70,7 @@
 ## V0.2-B1
 - A2 build verified by user (177 modules, 2.65s); navigation works, return hitch and four toy recognition issues reported.
 - Persist home scene across routes, suspend hidden simulation/render, add mini-pool navigation and GSAP entrance/return. Final art deferred; local runtime pending.
+
+## V0.2-B2
+- B1 user verified persistent canvas [1,true,true] away and [1,true,false] home, and smoother navigation. CSS minifier whitespace warning reported.
+- Replace four approved models, preserve motion and shadows; align sidebar symbols; normalize CSS selector; add destination geometry transition. Local build/visual verification pending.

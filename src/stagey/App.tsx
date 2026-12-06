@@ -31,7 +31,7 @@ export function App() {
     </header>
     <div className="stagey-workspace" data-home={home} ref={transition}>
       <div className="stagey-home persistent-pool" hidden={!home} inert={!home}><PoolScene theme={theme} active={home} /></div>
-      {!home && <aside className="mini-pool" aria-label="泳池功能導覽"><Link className="mini-home" to="/">← 泳池首頁</Link><div className="mini-water">{toyEntries.map((toy,i)=><NavLink key={toy.path} to={toy.path} end className={({isActive})=>`mini-entry${isActive && (pathname !== "/concerts" || toy.path === pathname+search) ? " selected" : ""}`}><span className="mini-icon" aria-hidden="true" style={{backgroundColor:"#"+toy.color.toString(16).padStart(6,"0")}}>{["🎙","✿","◉","🎟","▣","🐤"][i]}</span><span>{toy.label}</span></NavLink>)}</div></aside>}
+      {!home && <aside className="mini-pool" aria-label="泳池功能導覽"><Link className="mini-home" to="/">← 泳池首頁</Link><div className="mini-water">{toyEntries.map((toy,i)=><NavLink key={toy.path} to={toy.path} end className={({isActive})=>`mini-entry${isActive && (pathname !== "/concerts" || toy.path === pathname+search) ? " selected" : ""}`}><span className="mini-icon" aria-hidden="true" style={{backgroundColor:"#"+toy.color.toString(16).padStart(6,"0")}}>{["🎧","♥","📷","🎟","🛟","🐤"][i]}</span><span>{toy.label}</span></NavLink>)}</div></aside>}
       <main id="stagey-main" tabIndex={-1} ref={main} hidden={home}>
       <Routes>
         <Route path="/" element={null} />

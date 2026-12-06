@@ -45,3 +45,6 @@ A1 build and navigation accepted by user; screenshot revealed unreadable overhea
 
 ### V0.2-B1
 A2 technical acceptance; final artwork not accepted. Proposed redesign: pink headphones, lavender heart lightstick, mint camera, orange-white lifebuoy; retain tickets and duck. Defer artwork, aliasing and tactile polish to V0.9 or dedicated asset pass. B1 keeps homepage canvas mounted, hides/suspends it on feature routes, uses lightweight CSS mini-pool navigation and GSAP entrance/return. Not a continuous same-object FLIP transition; refine in B2 if needed. No second WebGL context. Keep original full scene camera and routes.
+
+### V0.2-B2
+User approved four replacements: pink over-ear headphones, lavender heart lightstick, mint retro camera, orange/white lifebuoy. Keep existing toy group rotation, drift, hover, contact shadows, tickets and duck. Sidebar symbols match concepts. GSAP destination transform approximates shared-element geometry; not continuous physical WebGL shrink. Fine artwork, water contact and edge aliasing remain V0.9.
