@@ -61,3 +61,13 @@ main .pool-hero-copy h1 { font-family: 'Funnel Display', system-ui, sans-serif; 
 .stagey-app[data-theme="night"][data-home="true"] .pool-scene { background: #343b43; }
 .stagey-app[data-theme="night"] .pool-scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 4% 12%, #ffc47833, transparent 13%), radial-gradient(ellipse at 96% 88%, #ffc47833, transparent 13%); }
 .stagey-app[data-theme="night"] .pool-hero-copy { z-index: 1; color: #f1f8ff; text-shadow: 0 2px 9px #061927; }
+
+/* B2: match shell colors and avoid a second, misaligned tile grid below the 3D deck. */
+.stagey-app[data-home="true"] { background-image: none; background-color: #f1f0eb; }
+.stagey-app[data-theme="night"][data-home="true"] { background-color: #4b5057; }
+.stagey-app, .stagey-header, .pool-hero-copy, .stagey-note, footer, .stagey-header a { transition: background-color 550ms ease, color 550ms ease, border-color 550ms ease, text-shadow 550ms ease; }
+.stagey-app .pool-scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 4% 12%, #ffc47833, transparent 13%), radial-gradient(ellipse at 96% 88%, #ffc47833, transparent 13%); opacity: 0; transition: opacity 550ms ease; }
+.stagey-app[data-theme="night"] .pool-scene::after { opacity: 1; }
+.pool-hero-copy { z-index: 1; }
+.pool-status { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .stagey-app, .stagey-header, .pool-hero-copy, .stagey-note, footer, .stagey-header a, .stagey-app .pool-scene::after { transition: none; } }

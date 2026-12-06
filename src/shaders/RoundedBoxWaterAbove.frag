@@ -731,6 +731,10 @@ void main() {
   float sunlight = 0.022 * pow(alignment, 48.0) + 0.055 * pow(alignment, 240.0);
   vec3 daylight = mix(refractedColor, reflectedColor, fresnel);
   vec3 dayColor = daylight + sunlight * vec3(1.0, 0.96, 0.86);
+  if (nightMix <= 0.0) {
+    gl_FragColor = vec4(dayColor, 1.0);
+    return;
+  }
   // Night uses the same refracted ray and animated normals, not a second scene.
   vec2 edge = vec2(poolWidth, poolLength) - abs(vPosition.xz);
   float edgeDist = min(edge.x, edge.y);

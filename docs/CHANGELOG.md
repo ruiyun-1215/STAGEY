@@ -54,3 +54,7 @@
 ## V0.1-B1
 - A3 8281271 accepted as daylight baseline; local build 4.22s, 175 modules, dev ready 444ms. User reports tile seams and renewed navigation/animation lag; both remain open.
 - B1 connects React theme to existing WaterApp, adds night water color and analytic perimeter glow, dark deck/rim and warm CSS ambient accents. Same canvas, geometry and simulation; no added packages. Local build/WebGL and performance tests pending.
+
+## V0.1-B2
+- B1 7cb5d0e accepted: user reports night visual acceptable; build 4.27s, 175 modules; same canvas checks true/true. Water upper-edge grid artifacts remain open alongside performance and tile continuity.
+- Add 550ms reversible theme interpolation on existing render loop, including paused redraw and reduced-motion preference. Limit embedded pixel ratio to 1.0 and skip night-only fragment calculations in fully day mode. Replace mismatched CSS tile grid outside 3D canvas with solid deck-colored surround; exact continuous tiling remains future polish. No dependency changes. Local validation pending.

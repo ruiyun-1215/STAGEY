@@ -77,3 +77,6 @@
 
 ## V0.1-B1 pending
 - [ ] Build/dev/preview; toggle day/night repeatedly, same canvas, geometry, water movement and interaction, legible text, no shader errors; theme retained when navigating away and back; paused theme switch redraws; standalone unchanged; audit and clean status. Compare performance with A3; tile seam remains open.
+
+## V0.1-B2 pending
+- [ ] Build/dev/preview; smooth reversible day/night including quick repeated toggles, paused mode, reduced-motion preference; same canvas identity; unchanged water interaction and geometry; navigation away/back retains selected theme; no mismatched exterior CSS grid; compare perceived performance and record FPS if available; standalone pool unchanged; audit and clean status. Upper water-edge grid and exact full-page tile alignment deferred; do not claim measured GPU improvement without data.

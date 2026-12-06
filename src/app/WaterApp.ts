@@ -39,15 +39,42 @@ export class WaterApp {
   private lastWidth = 0;
   private lastHeight = 0;
   private visualTime = 0;
-  private night = false;
-  setTheme(theme: 'day' | 'night') {
-    this.night = theme === 'night';
+  private nightMix = 0;
+  private themeFrom = 0;
+  private themeTarget = 0;
+  private themeStarted = 0;
+  private themeDuration = 550;
+  private readonly dayDeck = new THREE.Color(0xffffff);
+  private readonly nightDeck = new THREE.Color(0x555c64);
+  private readonly dayRim = new THREE.Color(poolLayout.rim);
+  private readonly nightRim = new THREE.Color(0x526c7c);
+  private readonly dayClear = new THREE.Color(poolLayout.background);
+  private readonly nightClear = new THREE.Color(0x343b43);
+  private readonly clearColor = new THREE.Color();
+  private applyTheme(value: number) {
     if (!this.host || this.disposed || !this.deck || !this.rim || !this.interaction) return;
-    this.deck.material.color.setHex(this.night ? 0x555c64 : 0xffffff);
-    this.rim.material.color.setHex(this.night ? 0x526c7c : poolLayout.rim);
+    this.nightMix = value;
+    this.deck.material.color.copy(this.dayDeck).lerp(this.nightDeck, value);
+    this.rim.material.color.copy(this.dayRim).lerp(this.nightRim, value);
     const material = this.renderer.getWaterMesh().material as THREE.ShaderMaterial;
-    material.uniforms.nightMix.value = this.night ? 1 : 0;
-    if (this.controls.paused) this.draw();
+    material.uniforms.nightMix.value = value;
+  }
+  setTheme(theme: 'day' | 'night') {
+    this.themeTarget = theme === 'night' ? 1 : 0;
+    if (!this.host || this.disposed || !this.deck || !this.rim || !this.interaction) return;
+    this.themeFrom = this.nightMix;
+    this.themeStarted = performance.now();
+    this.themeDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 550;
+    if (!this.themeDuration) {
+      this.applyTheme(this.themeTarget);
+      this.draw();
+    }
+  }
+  private advanceTheme(time: number) {
+    if (!this.host || this.nightMix === this.themeTarget) return false;
+    const t = this.themeDuration ? Math.min(1, Math.max(0, (time - this.themeStarted) / this.themeDuration)) : 1;
+    this.applyTheme(t === 1 ? this.themeTarget : THREE.MathUtils.lerp(this.themeFrom, this.themeTarget, t * t * (3 - 2 * t)));
+    return true;
   }
   private simulationDebt = 0;
   private assets?: Awaited<ReturnType<typeof loadSceneAssets>>;
@@ -65,7 +92,7 @@ export class WaterApp {
 
     // Establish WebGL Context
     this.webglRenderer = new THREE.WebGLRenderer({ antialias: true });
-    this.webglRenderer.setPixelRatio(this.host ? Math.min(window.devicePixelRatio, 1.25) : window.devicePixelRatio);
+    this.webglRenderer.setPixelRatio(this.host ? Math.min(window.devicePixelRatio, 1.0) : window.devicePixelRatio);
     this.webglRenderer.setClearColor(this.host ? poolLayout.background : 0x000000);
     container.appendChild(this.webglRenderer.domElement);
     if (this.host) {
@@ -315,10 +342,13 @@ export class WaterApp {
       this.frame = requestAnimationFrame(this.animate);
       return;
     }
+    const themeChanged = this.advanceTheme(time);
     if (!this.controls.paused) {
       // Advance physics simulation
       this.update((time - this.previousTime) / 1000);
       // Execute WebGL rendering pipeline passes
+      this.draw();
+    } else if (themeChanged) {
       this.draw();
     }
     this.previousTime = time;
@@ -398,7 +428,7 @@ export class WaterApp {
     // 5. Draw final composited scene on screen
     // CausticsPass uses a black clear color for its offscreen target.
     // Restore the intended display clear color only before the final scene.
-    if (this.host) this.webglRenderer.setClearColor(this.night ? 0x343b43 : poolLayout.background, 1);
+    if (this.host) this.webglRenderer.setClearColor(this.clearColor.copy(this.dayClear).lerp(this.nightClear, this.nightMix), 1);
     this.webglRenderer.render(this.scene, this.camera);
   };
 

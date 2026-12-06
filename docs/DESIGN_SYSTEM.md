@@ -33,3 +33,6 @@ Reference video reviewed: deep blue daytime pool, dark centered typography, tile
 
 ### B1 night scene
 Use same overhead camera, near-flush water, seamless interior and interaction as day. Dark blue water, cyan perimeter glow, charcoal deck and restrained warm corner ambient accents. Initial glow is shader-based, not physical underwater fixtures. Keep heading legible. Theme changes do not remount canvas. A3 tile seam and performance remain open for refinement.
+
+### B2 integration
+Day/night geometry and approved palette remain unchanged. Theme transition 550ms, reversible without remounting, reduced-motion preference honored. Canvas deck remains tiled; outside canvas use solid matching surround to avoid conflicting grid scales (continuous tile alignment deferred). Embedded pixel ratio cap 1.0 is a performance tradeoff; standalone unaffected. Water edge grid artifacts deferred to later optical polish.
