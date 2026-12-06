@@ -48,3 +48,6 @@ A2 technical acceptance; final artwork not accepted. Proposed redesign: pink hea
 
 ### V0.2-B2
 User approved four replacements: pink over-ear headphones, lavender heart lightstick, mint retro camera, orange/white lifebuoy. Keep existing toy group rotation, drift, hover, contact shadows, tickets and duck. Sidebar symbols match concepts. GSAP destination transform approximates shared-element geometry; not continuous physical WebGL shrink. Fine artwork, water contact and edge aliasing remain V0.9.
+
+### V0.3-A
+Keep persistent pool and mini navigation. Concert listing uses responsive poster cards, original typographic gradient demo artwork, shared day/night theme, labelled controls and keyboard links. V0.9 retains immersive transitions, title hierarchy, clay/water detail and performance polish.

@@ -92,3 +92,8 @@
 
 ## V0.2-B2 pending
 - [ ] Build without CSS syntax warning; verify four new silhouettes day/night, tickets/duck unchanged, hover, contact shadow, all routes and sidebar symbols; verify return canvas identity, rapid navigation, reduced motion, mobile, preview, original pool.html and audit. Confirm animation does not obscure navigation or content; if problematic fall back to B1 entrance. Final art remains deferred.
+
+## V0.3-A (pending)
+- [ ] Build/dev/preview, western and asian toy links prefilter correctly (3 western concerts / 4 sessions; 4 asian concerts / 4 sessions); header all shows 8 sessions.
+- [ ] Search LUMINA yields 2 sessions, venue/date/status combinations, price ascending, empty result, reset, refresh and browser history; four statuses visible across fixtures.
+- [ ] Detail direct URL, selected session, invalid ID, disabled purchase, day/night contrast, narrow viewport, keyboard, homepage return and original pool.html, audit and clean status.

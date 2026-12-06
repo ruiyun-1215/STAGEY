@@ -12,3 +12,6 @@ React前端透過服務層向後端提出請求；Supabase及後端部署暫定�
 decision: allow / challenge / deny / error。服務異常不得默默跳過驗證；提供清楚重試與人工處理方向。判斷細節留後端，避免公開敏感資訊。模擬結果不得宣稱正式防護。
 ## 共通
 JSON、穩定ID、ISO日期、TWD整數金額；統一錯誤碼及HTTP狀態，交易使用冪等與資料庫鎖/約束。認證、授權、RLS、稽核、最少資料；秘密只在伺服器，.env.example僅占位。實際schema、API版本、驗證規格及錯誤格式於實作前確認。
+
+## V0.3-A mock read model
+Client-only fixtures and synchronous service; no actual HTTP API. Concert, Venue and EventSession use stable IDs; ISO calendar date and integer TWD minimum price. Listing returns one row per session with joined concert/venue. Region western/asian; status on/soon/sold/ended are explicit fictional fixture values, not live availability. Query filters region, keyword, venue ID, month, status, sort. Detail uses concert ID and optional session ID. Future server adapter and timestamps/availability validation pending.

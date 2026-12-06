@@ -74,3 +74,7 @@
 ## V0.2-B2
 - B1 user verified persistent canvas [1,true,true] away and [1,true,false] home, and smoother navigation. CSS minifier whitespace warning reported.
 - Replace four approved models, preserve motion and shadows; align sidebar symbols; normalize CSS selector; add destination geometry transition. Local build/visual verification pending.
+
+## V0.3-A · 2026-12-06
+- V0.2-B2 local build 2.44s, 177 modules; user accepted models and canvas identity; PR #7 merged at 2900b50. Transition polish remains open.
+- Add fictional concert/venue/session fixtures, pure listing service, region/query/venue/month/status filters, sorting, responsive cards and preliminary ID detail route. One card per session. No new dependencies or actual sales. Local build/runtime pending.

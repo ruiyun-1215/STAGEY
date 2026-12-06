@@ -5,6 +5,7 @@ import { PoolScene } from './components/PoolScene';
 import { toyEntries } from './scene/FloatingToys';
 import { usePoolTransition } from './animations/usePoolTransition';
 import { FeaturePage, NotFoundPage } from './pages/FeaturePage';
+import { ConcertsPage, ConcertDetailPage } from './pages/ConcertsPage';
 import { usePageEntrance } from './animations/usePageEntrance';
 
 export function App() {
@@ -15,7 +16,7 @@ export function App() {
   const previousPath = useRef(pathname);
   const [theme, setTheme] = useState<'day' | 'night'>('day');
   useEffect(() => {
-    document.title = (pages.find(page => page.path === pathname)?.title ?? '找不到頁面') + ' | STAGEY';
+    document.title = (pages.find(page => page.path === pathname)?.title ?? (pathname.startsWith('/concerts/') ? 'Concert Details' : '找不到頁面')) + ' | STAGEY';
     if (previousPath.current !== pathname) { if (home) document.querySelector<HTMLElement>('.persistent-pool h1')?.focus({preventScroll:true}); else main.current?.focus({preventScroll:true}); window.scrollTo(0,0); }
     previousPath.current = pathname;
   }, [pathname, main, home]);
@@ -35,7 +36,9 @@ export function App() {
       <main id="stagey-main" tabIndex={-1} ref={main} hidden={home}>
       <Routes>
         <Route path="/" element={null} />
-        {pages.filter(page => page.path !== '/').map(page => <Route key={page.path} path={page.path} element={<FeaturePage title={page.title} description={page.description} />} />)}
+        <Route path="/concerts" element={<ConcertsPage />} />
+        <Route path="/concerts/:id" element={<ConcertDetailPage />} />
+        {pages.filter(page => page.path !== '/' && page.path !== '/concerts').map(page => <Route key={page.path} path={page.path} element={<FeaturePage title={page.title} description={page.description} />} />)}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </main>
