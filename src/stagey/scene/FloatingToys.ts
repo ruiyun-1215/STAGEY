@@ -7,26 +7,26 @@ export class FloatingToys {
   readonly root = new THREE.Group();
   private readonly toys: THREE.Group[] = [];
   private readonly shadows: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
-  private readonly sphere = new THREE.SphereGeometry(1, 28, 18);
-  private readonly box = new RoundedBoxGeometry(1,1,1,3,0.14);
+  private readonly sphere = new THREE.SphereGeometry(1, 32, 24);
+  private readonly box = new RoundedBoxGeometry(1,1,1,4,0.14);
   private readonly cylinder = new THREE.CylinderGeometry(1,1,1,28);
-  private readonly ring = new THREE.TorusGeometry(0.135,0.036,12,40);
-  private readonly headband = new THREE.TorusGeometry(0.115,0.025,12,36,Math.PI);
+  private readonly ring = new THREE.TorusGeometry(0.135,0.04,16,48);
+  private readonly headband = new THREE.TorusGeometry(0.115,0.028,16,48,Math.PI);
   private readonly heart = (() => {
     const h=new THREE.Shape(); h.moveTo(0,-0.095);
     h.bezierCurveTo(-0.04,-0.065,-0.115,-0.015,-0.115,0.045);
     h.bezierCurveTo(-0.115,0.115,-0.035,0.125,0,0.065);
     h.bezierCurveTo(0.035,0.125,0.115,0.115,0.115,0.045);
     h.bezierCurveTo(0.115,-0.015,0.04,-0.065,0,-0.095);
-    return new THREE.ExtrudeGeometry(h,{depth:0.045,bevelEnabled:true,bevelSize:0.012,bevelThickness:0.012,bevelSegments:3,curveSegments:16});
+    return new THREE.ExtrudeGeometry(h,{depth:0.055,bevelEnabled:true,bevelSize:0.014,bevelThickness:0.014,bevelSegments:4,curveSegments:20});
   })();
-  private readonly ringStripe = new THREE.TorusGeometry(0.135,0.038,12,10,Math.PI/5);
+  private readonly ringStripe = new THREE.TorusGeometry(0.135,0.04,16,16,Math.PI/5);
   private readonly shadowPlane = new THREE.PlaneGeometry(0.53,0.47);
   private readonly shadowTexture: THREE.CanvasTexture;
   private readonly materials = new Map<number, THREE.MeshStandardMaterial>();
   private readonly hoverScales = Array<number>(6).fill(1);
-  private readonly light = new THREE.DirectionalLight(0xfff4dc,2.2);
-  private readonly ambient = new THREE.HemisphereLight(0xe6f7ff,0x527493,1.8);
+  private readonly light = new THREE.DirectionalLight(0xfff0d7,2.5);
+  private readonly ambient = new THREE.HemisphereLight(0xe6f7ff,0x527493,1.45);
   private readonly projected = new THREE.Vector3();
   private readonly reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   private hovered = -1;
@@ -41,7 +41,8 @@ export class FloatingToys {
     toyEntries.forEach((entry,i)=>{
       const g=new THREE.Group();
       const shape=(geo:THREE.BufferGeometry,c:number,x:number,y:number,z:number,sx:number,sy:number,sz:number)=>{
-        let mat=this.materials.get(c);if(!mat){mat=new THREE.MeshStandardMaterial({color:c,roughness:0.8,metalness:0});this.materials.set(c,mat);}
+        let mat=this.materials.get(c);
+        if(!mat){mat=new THREE.MeshStandardMaterial({color:c,roughness:0.76,metalness:0});this.materials.set(c,mat);}
         const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);g.add(m);return m;
       };
       const ball=(c:number,x:number,y:number,z:number,a:number,b:number,d:number)=>shape(this.sphere,c,x,y,z,a,b,d);
@@ -54,17 +55,17 @@ export class FloatingToys {
         for(const x of [-0.12,0.12]){
           block(c,x,0.065,0.025,0.055,0.08,0.10);
           ball(c,x,0.065,0.075,0.074,0.086,0.098);
-          ball(0x765267,x*0.84,0.105,0.075,0.047,0.05,0.078);
+          ball(0x765267,x*0.84,0.105,0.075,0.047,0.05,0.086);
           ball(cream,x*1.12,0.12,0.075,0.023,0.012,0.045);
         }
       }else if(i===1){
-        block(c,0,0.035,0.084,0.07,0.112,0.22);
+        disc(c,0,0.035,0.084,0.045,0.22);
         block(cream,0,0.09,0.085,0.028,0.012,0.038);
         const shell=shape(this.heart,cream,0,0.052,-0.078,1,1,1);shell.rotation.x=-Math.PI/2;
         const inset=shape(this.heart,c,0,0.107,-0.078,0.83,0.83,0.42);inset.rotation.x=-Math.PI/2;
         ball(0xfff2ff,-0.045,0.147,-0.132,0.021,0.006,0.013);
       }else if(i===2){
-        block(c,0,0.055,0,0.31,0.13,0.23);
+        block(c,0,0.055,0,0.31,0.16,0.25);
         block(cream,0,0.12,-0.07,0.30,0.035,0.065);
         block(c,-0.075,0.06,-0.13,0.09,0.10,0.06);
         disc(dark,0.018,0.139,0.022,0.091,0.058);
@@ -75,8 +76,8 @@ export class FloatingToys {
         ball(cream,0.105,0.13,-0.125,0.033,0.025,0.033);
       }else if(i===3){
         // Two offset tickets, with visible perforation and embossed marks.
-        const back=block(cream,-0.035,0.025,-0.035,0.30,0.105,0.16);back.rotation.y=-0.26;
-        const front=block(c,0.025,0.09,0.035,0.30,0.10,0.16);front.rotation.y=0.11;
+        const back=block(cream,-0.035,0.025,-0.035,0.30,0.12,0.17);back.rotation.y=-0.26;
+        const front=block(c,0.025,0.09,0.035,0.30,0.12,0.17);front.rotation.y=0.11;
         for(let k=0;k<4;k++)ball(0xa66553,0.105,0.14,0.035+(k-1.5)*0.028,0.006,0.005,0.006);
         for(let k=0;k<3;k++)block(cream,-0.035,0.14,0.005+k*0.026,0.095-k*0.018,0.01,0.012);
       }else if(i===4){
@@ -110,7 +111,7 @@ export class FloatingToys {
     }
   }
   update(t:number,night:number){
-    this.light.intensity=2.2-night*1.35;this.ambient.intensity=1.8-night*0.65;
+    this.light.intensity=2.5-night*1.35;this.ambient.intensity=1.45-night*0.65;
     this.toys.forEach((g,i)=>{
       const a=this.reduced.matches?0:t*1.5+i*1.7;
       g.position.set((i%3-1)*1.16+Math.sin(a)*0.023,0.008+Math.sin(a)*0.015,i<3?-0.57:0.55);

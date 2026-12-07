@@ -645,15 +645,26 @@ vec2 ambientSlope(vec2 p) {
 #endif
 
 void main() {
-  // 1. Boundary clipping: Discard fragments outside the rounded box corners
   vec2 absP = abs(vPosition.xz);
   float r_sub_x = poolWidth - cornerRadius;
   float r_sub_z = poolLength - cornerRadius;
+#ifdef STAGEY_VISUAL
+  // Smooth only the rounded clipping boundary; retain the physical pool edge.
+  vec2 cornerOffset = absP - vec2(r_sub_x, r_sub_z);
+  float boundaryDistance =
+    length(max(cornerOffset, 0.0)) + min(max(cornerOffset.x, cornerOffset.y), 0.0) -
+    cornerRadius;
+  float boundaryWidth = max(fwidth(boundaryDistance), 1.0e-5);
+  float boundaryCoverage = 1.0 - smoothstep(-boundaryWidth, boundaryWidth, boundaryDistance);
+  if (boundaryCoverage <= 0.0) discard;
+#else
   if (absP.x > r_sub_x && absP.y > r_sub_z) {
     if (length(absP - vec2(r_sub_x, r_sub_z)) > cornerRadius) {
       discard;
     }
   }
+  float boundaryCoverage = 1.0;
+#endif
 
   // 2. Texture space coordinate scaling (mapping [-poolWidth, poolWidth] to [0, 1])
   vec2 coord = vPosition.xz * vec2(0.5 / poolWidth, 0.5 / poolLength) + 0.5;
@@ -732,7 +743,7 @@ void main() {
   vec3 daylight = mix(refractedColor, reflectedColor, fresnel);
   vec3 dayColor = daylight + sunlight * vec3(1.0, 0.96, 0.86);
   if (nightMix <= 0.0) {
-    gl_FragColor = vec4(dayColor, 1.0);
+    gl_FragColor = vec4(dayColor, boundaryCoverage);
     return;
   }
   // Night uses the same refracted ray and animated normals, not a second scene.
@@ -744,7 +755,7 @@ void main() {
   vec3 nightColor = daylight * vec3(0.14, 0.32, 0.45) + vec3(0.004, 0.018, 0.035);
   nightColor += vec3(0.012, 0.12, 0.19) * glow * shimmer;
   nightColor += vec3(0.03, 0.19, 0.27) * perimeter * shimmer;
-  gl_FragColor = vec4(mix(dayColor, nightColor, nightMix), 1.0);
+  gl_FragColor = vec4(mix(dayColor, nightColor, nightMix), boundaryCoverage);
 #else
   gl_FragColor = vec4(mix(refractedColor, reflectedColor, fresnel), 1.0);
 #endif

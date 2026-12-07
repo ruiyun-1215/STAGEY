@@ -91,7 +91,8 @@ export class WaterSurfacePass {
       objectRefractionTexture
     );
 
-    const geometry = new THREE.PlaneGeometry(2, 2, 200, 200);
+    const segments = tileTexture.userData.stageyVisual ? 240 : 200;
+    const geometry = new THREE.PlaneGeometry(2, 2, segments, segments);
     this.aboveMesh = new THREE.Mesh(geometry, this.aboveMaterial);
     this.belowMesh = new THREE.Mesh(geometry.clone(), this.belowMaterial);
     this.aboveMesh.frustumCulled = false;
@@ -239,6 +240,7 @@ export class WaterSurfacePass {
       side,
       depthTest: true,
       depthWrite: true,
+      alphaToCoverage: !!tileTexture.userData.stageyVisual,
     });
   }
 

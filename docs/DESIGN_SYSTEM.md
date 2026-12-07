@@ -116,4 +116,12 @@ V0.9-B 在不改泳池尺寸、相機、Canvas/WaterApp 生命週期、路由與
 - 首頁品牌字改用深海色/低成本柔和文字陰影，夜間使用 Moonlight `#DDF4FA`；功能標籤保留既有連結投影定位與觸控 hit target。入口提示改為「點擊漂浮玩偶，探索你的下一場演唱會。」；波紋與空白鍵操作保留為次要提示。原始泳池測試/作者資訊連結仍保留。
 - Sidebar 沿用六個既有 emoji、`toyEntries` 顏色與 CSS-only mini-pool，不建立額外 Canvas；完整圖示資產留待 V0.9-C。
 
+## V0.9-B2 水面邊緣與玩偶雕塑光影
+
+- 保留 V0.9-B 日夜水色、pool layout、相機、即時水波及既有六入口；僅 Stagey water surface display mesh 從 200×200 加密至 240×240。原始 `pool.html` 保留 200×200。
+- Stagey rounded-water shader 以 signed-distance coverage、`fwidth` 和既有 WebGL MSAA alpha-to-coverage 平滑圓角裁切；不模糊水面、不更改物理邊界或模擬貼圖。
+- 六個程式幾何玩偶延續共用霧面黏土材質，roughness 由 0.80 調為 0.76；主光提升、半球填充光降低，保留日夜配色及既有接觸陰影。
+- 首頁標題依實際 persistent-pool DOM 位置套用 responsive 規則：桌面 1440px 標題 37.76px（相對原實際 32px 約 +18%），副標 19.6px（約 +6.5%），間距縮短約 24%；375px 標題維持較小的 27.2px 以免遮擋玩偶標籤。
+- 詳細原因、render-target/DPR 設定、效能量測、驗收限制與 V0.9-C 交接見 [visual-refinement-v0.9-b2.md](./visual-refinement-v0.9-b2.md)。
+
 沿用 V0.9-A 的品牌 tokens、字體、頁面元件與互動規範；本段僅增補首頁泳池及玩偶專用視覺規則。
