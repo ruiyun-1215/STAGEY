@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>V1.0-D1 本機重現測試</title>
+    <style>
+        body {
+            max-width: 880px;
+            margin: 32px auto;
+            padding: 0 18px;
+            color: #172033;
+            font-family: system-ui, sans-serif;
+            line-height: 1.6;
+        }
+        section {
+            margin: 18px 0;
+            padding: 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+        }
+        button, input {
+            margin: 6px 6px 6px 0;
+            padding: 9px;
+        }
+        button {
+            cursor: pointer;
+        }
+        #output {
+            min-height: 110px;
+            padding: 12px;
+            overflow-wrap: anywhere;
+            background: #f1f5f9;
+            white-space: pre-wrap;
+        }
+        .warning {
+            color: #9a3412;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <h1>V1.0-D1 防黃牛可重現測試</h1>
+    <p class="warning">
+        僅限本機課堂測試。固定合成樣本不建立訂單、不操作庫存、不寫入 LocalStorage 或 Dashboard 統計。
+        此頁僅在明確啟用 local-repro-demo profile 時提供。
+    </p>
+
+    <section>
+        <h2>固定 Isolation Forest V3 樣本</h2>
+        <button id="runSamples">執行 LOW／MEDIUM／HIGH 樣本</button>
+    </section>
+
+    <section>
+        <h2>原後端 OTP 流程（MEDIUM 合成樣本）</h2>
+        <p>開始測試會產生真正的隨機 OTP；測試碼僅供這個本機 fixture 驗收。</p>
+        <button id="startOtp">建立 MEDIUM OTP</button>
+        <p id="countdown">尚未建立 challenge</p>
+        <label for="challengeId">Challenge ID</label>
+        <input id="challengeId" size="38" readonly>
+        <label for="code">六位數 OTP</label>
+        <input id="code" inputmode="numeric" maxlength="6" autocomplete="off">
+        <button id="fillWrong">填入錯誤碼</button>
+        <button id="fillCorrect">填入本機測試碼</button>
+        <button id="verifyOtp">驗證 OTP</button>
+        <button id="replayOtp">重放相同 challenge／OTP</button>
+        <p>測試過期：建立新 challenge，等待倒數結束後填入本機測試碼並驗證。</p>
+    </section>
+
+    <h2>結果</h2>
+    <pre id="output" role="status">尚未執行測試。</pre>
+
+    <script>
+        let currentChallengeId = "";
+        let currentTestCode = "";
+        let expiresAt = 0;
+        let countdownTimer;
+        let lastCode = "";
+
+        async function call(path, method = "GET", body) {
+            const options = { method, headers: {} };
+            if (body !== undefined) {
+                options.headers["Content-Type"] = "application/json";
+                options.body = JSON.stringify(body);
+            }
+            const response = await fetch(path, options);
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.message || `HTTP ${response.status}`);
+            }
+            return data;
+        }
+
+        function show(data) {
+            document.getElementById("output").textContent =
+                JSON.stringify(data, null, 2);
+        }
+
+        function showError(error) {
+            document.getElementById("output").textContent =
+                `測試失敗：${error.message}`;
+        }
+
+        document.getElementById("runSamples").addEventListener("click", async () => {
+            try {
+                show(await call("/local-repro-demo/api/samples"));
+            } catch (error) {
+                showError(error);
+            }
+        });
+
+        document.getElementById("startOtp").addEventListener("click", async () => {
+            try {
+                const data = await call("/local-repro-demo/api/otp/start", "POST", {});
+                currentChallengeId = data.challengeId;
+                currentTestCode = data.testCode;
+                lastCode = "";
+                document.getElementById("challengeId").value = currentChallengeId;
+                document.getElementById("code").value = "";
+                expiresAt = Date.now() + 61000;
+                clearInterval(countdownTimer);
+                countdownTimer = setInterval(() => {
+                    const remaining = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+                    document.getElementById("countdown").textContent = remaining > 0
+                        ? `challenge 約於 ${remaining} 秒後到期`
+                        : "本機倒數已結束；可提交測試碼確認後端過期拒絕";
+                    if (remaining === 0) clearInterval(countdownTimer);
+                }, 250);
+                show(data);
+            } catch (error) {
+                showError(error);
+            }
+        });
+
+        document.getElementById("fillWrong").addEventListener("click", () => {
+            document.getElementById("code").value =
+                currentTestCode === "000000" ? "000001" : "000000";
+        });
+
+        document.getElementById("fillCorrect").addEventListener("click", () => {
+            document.getElementById("code").value = currentTestCode;
+        });
+
+        document.getElementById("verifyOtp").addEventListener("click", async () => {
+            try {
+                lastCode = document.getElementById("code").value.trim();
+                show(await call("/local-repro-demo/api/otp/verify", "POST", {
+                    challengeId: currentChallengeId,
+                    code: lastCode
+                }));
+            } catch (error) {
+                showError(error);
+            }
+        });
+
+        document.getElementById("replayOtp").addEventListener("click", async () => {
+            try {
+                show(await call("/local-repro-demo/api/otp/verify", "POST", {
+                    challengeId: currentChallengeId,
+                    code: lastCode || currentTestCode
+                }));
+            } catch (error) {
+                showError(error);
+            }
+        });
+    </script>
+</body>
+</html>

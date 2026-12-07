@@ -106,6 +106,15 @@ public class VerificationService {
         return challengeId.toString();
     }
 
+    synchronized String localFixtureCode(String identity) {
+        Challenge challenge = challenges.get(identity);
+        if (challenge == null
+                || System.currentTimeMillis() >= challenge.expiry) {
+            return null;
+        }
+        return challenge.code;
+    }
+
     public synchronized boolean verifyChallenge(
             String identity, String challengeId, String code,
             String area, int quantity, String binding) {
