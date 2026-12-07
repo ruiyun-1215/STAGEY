@@ -35,12 +35,21 @@ export class WaterApp {
   private rim?: ReturnType<typeof createPoolRim>;
   private stageyTiles?: THREE.Texture;
   private deck?: ReturnType<typeof createPoolDeck>;
-  private frame = 0;
+  private frame: number | null = null;
   private active = true;
+  private renderReady = false;
   setActive(active: boolean) {
+    const changed = this.active !== active;
     this.active = active;
-    if (!active) this.toys?.setHover(-1);
-    if (active && this.controls && !this.disposed) { this.previousTime = performance.now(); this.resize(); }
+    if (!active) {
+      this.stopAnimation();
+      this.toys?.setHover(-1);
+      return;
+    }
+    if (this.renderReady && !this.disposed && (changed || this.frame === null)) {
+      this.previousTime = performance.now();
+      this.resize();
+    }
   }
   private observer?: ResizeObserver;
   private lastWidth = 0;
@@ -313,15 +322,16 @@ export class WaterApp {
     }, { signal: this.events.signal });
 
     }
-    this.resize();
     window.addEventListener('resize', this.resize, { signal: this.events.signal });
     if (this.host) {
+      document.addEventListener('visibilitychange', this.onVisibilityChange, { signal: this.events.signal });
       this.observer = new ResizeObserver(this.resize);
       this.observer.observe(this.host);
     }
 
     this.previousTime = performance.now();
-    this.frame = requestAnimationFrame(this.animate);
+    this.renderReady = true;
+    this.resize();
   }
 
   /**
@@ -347,12 +357,8 @@ export class WaterApp {
    * Advances simulation time and draws the updated state on screen.
    */
   private animate = (time: number) => {
-    if (this.disposed) return;
-    if (this.host && (!this.active || document.hidden)) {
-      this.previousTime = time;
-      this.frame = requestAnimationFrame(this.animate);
-      return;
-    }
+    this.frame = null;
+    if (!this.canRender()) return;
     const themeChanged = this.advanceTheme(time);
     if (!this.controls.paused) {
       // Advance physics simulation
@@ -363,7 +369,7 @@ export class WaterApp {
       this.draw();
     }
     this.previousTime = time;
-    this.frame = requestAnimationFrame(this.animate);
+    this.startAnimation();
   };
 
   /**
@@ -420,7 +426,7 @@ export class WaterApp {
    * Runs sequentially through all WebGL passes (Refraction maps, Caustics maps, Pool walls, Water boundaries).
    */
   private draw = () => {
-    if (this.host && !this.active) return;
+    if (!this.canRender()) return;
     this.interaction.preparePausedDraw();
     this.cameraController.apply(this.camera);
     const poolWidth = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolWidth;
@@ -451,15 +457,20 @@ export class WaterApp {
    * Desktop: canvas and info panel side by side. Mobile: info panel floats on top.
    */
   private resize = () => {
-    if (this.disposed || (this.host && (!this.active || !this.host.clientWidth || !this.host.clientHeight))) return;
+    if (this.disposed || !this.renderReady || (this.host && (!this.active || document.hidden))) return;
     const help = document.getElementById('help')!;
     const isMobile = window.matchMedia('(max-width: 600px)').matches;
 
     // Mobile uses full width, desktop subtracts help panel width
-    const width = Math.max(1, this.host ? this.host.clientWidth : isMobile ? window.innerWidth : window.innerWidth - help.clientWidth - 20);
-    const height = Math.max(1, this.host ? this.host.clientHeight : window.innerHeight);
+    const bounds = this.host?.getBoundingClientRect();
+    const width = this.host ? bounds!.width : Math.max(1, isMobile ? window.innerWidth : window.innerWidth - help.clientWidth - 20);
+    const height = this.host ? bounds!.height : Math.max(1, window.innerHeight);
 
-    if (this.host && width === this.lastWidth && height === this.lastHeight) return;
+    if (this.host && (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0)) return;
+    if (this.host && width === this.lastWidth && height === this.lastHeight) {
+      this.startAnimation();
+      return;
+    }
     this.lastWidth = width;
     this.lastHeight = height;
     this.camera.aspect = width / height;
@@ -477,6 +488,34 @@ export class WaterApp {
     this.webglRenderer.setSize(width, height);
     this.renderer.setSize(width, height);
     this.draw();
+    this.startAnimation();
+  };
+
+  private canRender() {
+    return !this.disposed && this.renderReady &&
+      (!this.host || (this.active && !document.hidden && this.lastWidth > 0 && this.lastHeight > 0));
+  }
+
+  private startAnimation() {
+    if (this.frame !== null || !this.canRender()) return;
+    this.frame = requestAnimationFrame(this.animate);
+  }
+
+  private stopAnimation() {
+    if (this.frame === null) return;
+    cancelAnimationFrame(this.frame);
+    this.frame = null;
+  }
+
+  private onVisibilityChange = () => {
+    if (document.hidden) {
+      this.stopAnimation();
+      return;
+    }
+    if (this.active) {
+      this.previousTime = performance.now();
+      this.resize();
+    }
   };
 
   /**
@@ -506,7 +545,7 @@ export class WaterApp {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
-    cancelAnimationFrame(this.frame);
+    this.stopAnimation();
     this.observer?.disconnect();
     this.events.abort();
     this.interaction?.disconnect();
