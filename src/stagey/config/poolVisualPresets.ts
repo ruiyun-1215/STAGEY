@@ -8,13 +8,13 @@ export const poolLayout = {
   rimY: 0.018,
   pitch: -89,
   yaw: 0,
-  background: 0xf0f0eb,
-  rim: 0xf1f0eb,
-  tile: '#e6eef0',
-  grout: '#cbd3d2',
+  background: 0xf6f3eb,
+  rim: 0xf7f4ec,
+  tile: '#f1ede4',
+  grout: '#e5dfd4',
   tileRepeat: 8,
-  deck: '#f1f0eb',
-  deckGrout: '#d9dbd6',
+  deck: '#f6f2e9',
+  deckGrout: '#e4ded2',
 } as const;
 
 // Initial daylight tuning; shared physical simulation remains unchanged.

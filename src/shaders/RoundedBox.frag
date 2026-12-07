@@ -400,7 +400,7 @@ void main() {
   vec4 info = texture2D(water, vPosition.xz * vec2(0.5 / poolWidth, 0.5 / poolLength) + 0.5);
 #ifdef STAGEY_VISUAL
   float submerged = 1.0 - smoothstep(-0.035, 0.035, vPosition.y - info.r);
-  gl_FragColor.rgb *= mix(vec3(1.0), vec3(0.22, 0.68, 1.0), submerged);
+  gl_FragColor.rgb *= mix(vec3(1.0), vec3(0.34, 0.69, 0.84), submerged);
 #else
   if (vPosition.y < info.r) {
     gl_FragColor.rgb *= underwaterColor * 1.2;

@@ -54,7 +54,7 @@ export function PoolScene({ theme, active = true }: { theme: 'day' | 'night'; ac
         </>}
       </div>}
     </div>
-    <p className="stagey-note">V0.2-B2 · 點擊漂浮玩偶進入功能頁；滑鼠掠過水面產生波紋。泳池取得焦點後可按空白鍵暫停。</p>
+    <p className="stagey-note">點擊漂浮玩偶，探索你的下一場演唱會。<span>移動游標在水面上形成波紋 · 按空白鍵暫停／繼續</span></p>
     <a href={new URL('pool.html', document.baseURI).href} target="_blank" rel="noopener noreferrer">原始泳池測試與作者資訊</a>
   </section>;
 }

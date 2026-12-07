@@ -22,7 +22,12 @@ export function createPoolRim() {
   shape.holes.push(new THREE.Path(inner.reverse()));
   const geometry = new THREE.ShapeGeometry(shape);
   geometry.rotateX(-Math.PI / 2);
-  const material = new THREE.MeshBasicMaterial({ color: p.rim });
+  const material = new THREE.MeshStandardMaterial({
+    color: p.rim,
+    roughness: 0.88,
+    metalness: 0,
+    side: THREE.DoubleSide,
+  });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.y = p.rimY + 0.002;
   mesh.userData.waterOpticsHidden = true;
