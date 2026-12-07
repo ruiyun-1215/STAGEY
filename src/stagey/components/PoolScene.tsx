@@ -1,19 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { toyEntries } from '../scene/FloatingToys';
+import { toyEntries } from '../scene/toyEntries';
 import type { WaterApp } from '../../app/WaterApp';
 
 export function PoolScene({ theme, active = true }: { theme: 'day' | 'night'; active?: boolean }) {
   const appRef = useRef<WaterApp | null>(null);
   const themeRef = useRef(theme);
   const activeRef = useRef(active);
-  useEffect(() => { activeRef.current = active; appRef.current?.setActive(active); }, [active]);
+  const [shouldInitialize, setShouldInitialize] = useState(active);
+  useEffect(() => {
+    activeRef.current = active;
+    appRef.current?.setActive(active);
+    if (active) setShouldInitialize(true);
+  }, [active]);
   useEffect(() => { themeRef.current = theme; appRef.current?.setTheme(theme); }, [theme]);
   const host = useRef<HTMLDivElement>(null);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   useEffect(() => {
+    if (!shouldInitialize) return;
     let cancelled = false;
     let app: WaterApp | undefined;
     setStatus('loading');
@@ -32,7 +38,7 @@ export function PoolScene({ theme, active = true }: { theme: 'day' | 'night'; ac
       if (!cancelled) setStatus(current => current === 'error' ? current : 'ready');
     }).catch(fail);
     return () => { cancelled = true; app?.dispose(); appRef.current = null; };
-  }, [attempt]);
+  }, [attempt, shouldInitialize]);
   return <section aria-label="泳池場景">
     <div className="pool-scene">
       <div className="pool-host" ref={host} />
