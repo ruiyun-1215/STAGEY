@@ -131,20 +131,15 @@ export class ObjectTexturePass {
    * @param height Screen height.
    */
   setSize(width: number, height: number) {
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
     this.emptyTargets = false;
     const scale = Math.min(1, 1024 / Math.max(width, height));
-    this.reflectionTarget.setSize(
-      Math.max(1, Math.floor(width * scale)),
-      Math.max(1, Math.floor(height * scale))
-    );
-    this.clippedReflectionTarget.setSize(
-      Math.max(1, Math.floor(width * scale)),
-      Math.max(1, Math.floor(height * scale))
-    );
-    this.refractionTarget.setSize(
-      Math.max(1, Math.floor(width * scale)),
-      Math.max(1, Math.floor(height * scale))
-    );
+    const targetWidth = Math.max(1, Math.floor(width * scale));
+    const targetHeight = Math.max(1, Math.floor(height * scale));
+    if (this.reflectionTarget.width === targetWidth && this.reflectionTarget.height === targetHeight) return;
+    this.reflectionTarget.setSize(targetWidth, targetHeight);
+    this.clippedReflectionTarget.setSize(targetWidth, targetHeight);
+    this.refractionTarget.setSize(targetWidth, targetHeight);
   }
 
   /**
