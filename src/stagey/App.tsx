@@ -1,20 +1,22 @@
 import { useDemoMember, setDemoMember } from './member/demoMember';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { pages } from './router/routes';
 import { PoolScene } from './components/PoolScene';
-import { toyEntries } from './scene/FloatingToys';
+import { toyEntries } from './scene/toyEntries';
 import { usePoolTransition } from './animations/usePoolTransition';
 import { NotFoundPage } from './pages/FeaturePage';
-import { ConcertsPage, ConcertDetailPage } from './pages/ConcertsPage';
-import { TicketsPage } from './pages/TicketsPage';
-import { OrderPage } from './pages/OrderPage';
-import { SeatViewPage } from './pages/SeatViewPage';
-import { TicketExchangePage } from './pages/TicketExchangePage';
-import { LostFoundPage } from './pages/LostFoundPage';
-import { MemberCenterPage } from './pages/MemberCenterPage';
-import { BookingPage } from './pages/BookingPage';
 import { usePageEntrance } from './animations/usePageEntrance';
+
+const ConcertsPage = lazy(() => import('./pages/ConcertsPage').then(module => ({ default: module.ConcertsPage })));
+const ConcertDetailPage = lazy(() => import('./pages/ConcertsPage').then(module => ({ default: module.ConcertDetailPage })));
+const TicketsPage = lazy(() => import('./pages/TicketsPage').then(module => ({ default: module.TicketsPage })));
+const OrderPage = lazy(() => import('./pages/OrderPage').then(module => ({ default: module.OrderPage })));
+const SeatViewPage = lazy(() => import('./pages/SeatViewPage').then(module => ({ default: module.SeatViewPage })));
+const TicketExchangePage = lazy(() => import('./pages/TicketExchangePage').then(module => ({ default: module.TicketExchangePage })));
+const LostFoundPage = lazy(() => import('./pages/LostFoundPage').then(module => ({ default: module.LostFoundPage })));
+const MemberCenterPage = lazy(() => import('./pages/MemberCenterPage').then(module => ({ default: module.MemberCenterPage })));
+const BookingPage = lazy(() => import('./pages/BookingPage').then(module => ({ default: module.BookingPage })));
 
 export function App() {
   const { pathname, search } = useLocation();
@@ -44,22 +46,24 @@ export function App() {
       <div className="stagey-home persistent-pool" hidden={!home} inert={!home}><PoolScene theme={theme} active={home} /></div>
       {!home && <aside className="mini-pool" aria-label="泳池功能導覽"><Link className="mini-home" to="/">← 泳池首頁</Link><div className="mini-water">{toyEntries.map((toy,i)=><NavLink key={toy.path} to={toy.path} end className={({isActive})=>`mini-entry${isActive && (!toy.path.startsWith("/concerts?") || new URLSearchParams(toy.path.split("?")[1]).get("region") === new URLSearchParams(search).get("region")) ? " selected" : ""}`}><span className="mini-icon" aria-hidden="true" style={{backgroundColor:"#"+toy.color.toString(16).padStart(6,"0")}}>{["🎧","♥","📷","🎟","🛟","🐤"][i]}</span><span>{toy.label}</span></NavLink>)}</div></aside>}
       <main id="stagey-main" tabIndex={-1} ref={main} hidden={home}>
-      <Routes key={member}>
-        <Route path="/" element={null} />
-        <Route path="/concerts" element={<ConcertsPage />} />
-        <Route path="/concerts/:id" element={<ConcertDetailPage />} />
-        <Route path="/concerts/:id/booking" element={<BookingPage />} />
-        <Route path="/tickets" element={<TicketsPage />} />
-        <Route path="/tickets/:ticketId" element={<TicketsPage />} />
-        <Route path="/orders" element={<OrderPage />} />
-        <Route path="/orders/:orderId" element={<OrderPage />} />
-        <Route path="/seat-view" element={<SeatViewPage />} />
-        <Route path="/exchange" element={<TicketExchangePage />} />
-        <Route path="/lost-found" element={<LostFoundPage />} />
-        <Route path="/account" element={<MemberCenterPage />} />
-                <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </main>
+        <Suspense fallback={<p className="route-loading" role="status">頁面載入中…</p>}>
+          <Routes key={member}>
+            <Route path="/" element={null} />
+            <Route path="/concerts" element={<ConcertsPage />} />
+            <Route path="/concerts/:id" element={<ConcertDetailPage />} />
+            <Route path="/concerts/:id/booking" element={<BookingPage />} />
+            <Route path="/tickets" element={<TicketsPage />} />
+            <Route path="/tickets/:ticketId" element={<TicketsPage />} />
+            <Route path="/orders" element={<OrderPage />} />
+            <Route path="/orders/:orderId" element={<OrderPage />} />
+            <Route path="/seat-view" element={<SeatViewPage />} />
+            <Route path="/exchange" element={<TicketExchangePage />} />
+            <Route path="/lost-found" element={<LostFoundPage />} />
+            <Route path="/account" element={<MemberCenterPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </main>
     </div>
     <footer>STAGEY · 系統分析與設計課堂 DEMO · 非拓元官方服務</footer>
   </div>;

@@ -10,6 +10,7 @@ import { SimulationControls } from './SimulationControls';
 import { FloatingToys } from '../stagey/scene/FloatingToys';
 import { poolLayout, daylightOptics } from '../stagey/config/poolVisualPresets';
 import { createPoolRim, createPoolTiles, createPoolDeck } from '../stagey/scene/PoolArchitecture';
+import { PoolPerformanceDiagnostics, type PoolPerformanceConsoleApi } from './PoolPerformanceDiagnostics';
 
 /**
  * Main application coordinator class.
@@ -35,12 +36,25 @@ export class WaterApp {
   private rim?: ReturnType<typeof createPoolRim>;
   private stageyTiles?: THREE.Texture;
   private deck?: ReturnType<typeof createPoolDeck>;
-  private frame = 0;
+  private frame: number | null = null;
   private active = true;
+  private renderReady = false;
+  private performanceDiagnostics?: PoolPerformanceDiagnostics;
+  private performanceConsoleApi?: PoolPerformanceConsoleApi;
   setActive(active: boolean) {
+    const changed = this.active !== active;
     this.active = active;
-    if (!active) this.toys?.setHover(-1);
-    if (active && this.controls && !this.disposed) { this.previousTime = performance.now(); this.resize(); }
+    if (!active) {
+      this.stopAnimation();
+      this.simulationDebt = 0;
+      this.toys?.setHover(-1);
+      return;
+    }
+    if (this.renderReady && !this.disposed && (changed || this.frame === null)) {
+      this.previousTime = performance.now();
+      this.simulationDebt = 0;
+      this.resize();
+    }
   }
   private observer?: ResizeObserver;
   private lastWidth = 0;
@@ -76,6 +90,8 @@ export class WaterApp {
     if (!this.themeDuration) {
       this.applyTheme(this.themeTarget);
       this.draw();
+    } else {
+      this.startAnimation();
     }
   }
   setToyHover(index: number) { this.toys?.setHover(index); if (this.controls?.paused) this.draw(); }
@@ -104,6 +120,25 @@ export class WaterApp {
     this.webglRenderer.setPixelRatio(this.host ? Math.min(window.devicePixelRatio, 1.0) : window.devicePixelRatio);
     this.webglRenderer.setClearColor(this.host ? poolLayout.background : 0x000000);
     container.appendChild(this.webglRenderer.domElement);
+    if (import.meta.env.DEV) {
+      this.performanceDiagnostics = new PoolPerformanceDiagnostics(
+        this.webglRenderer,
+        this.webglRenderer.domElement,
+        () => ({
+          active: this.active,
+          hidden: document.hidden,
+          paused: this.controls?.paused ?? false,
+          rafRunning: this.frame !== null,
+        })
+      );
+      const api: PoolPerformanceConsoleApi = {
+        enable: () => this.performanceDiagnostics?.enable(),
+        disable: () => this.performanceDiagnostics?.disable(),
+        read: () => this.performanceDiagnostics!.read(),
+      };
+      this.performanceConsoleApi = api;
+      window.stageyPoolPerf = api;
+    }
     if (this.host) {
       this.webglRenderer.domElement.tabIndex = 0;
       this.webglRenderer.domElement.setAttribute('aria-label', '互動式泳池');
@@ -154,7 +189,15 @@ export class WaterApp {
         }
       },
       onPausedChange: (paused) => {
-        if (paused) this.draw();
+        if (paused) {
+          this.draw();
+          if (this.nightMix !== this.themeTarget) this.startAnimation();
+          else this.stopAnimation();
+        } else {
+          this.previousTime = performance.now();
+          this.simulationDebt = 0;
+          this.startAnimation();
+        }
       },
       onLightFollowsCameraChange: () => {
         if (this.controls.paused) this.draw();
@@ -313,15 +356,16 @@ export class WaterApp {
     }, { signal: this.events.signal });
 
     }
-    this.resize();
     window.addEventListener('resize', this.resize, { signal: this.events.signal });
     if (this.host) {
+      document.addEventListener('visibilitychange', this.onVisibilityChange, { signal: this.events.signal });
       this.observer = new ResizeObserver(this.resize);
       this.observer.observe(this.host);
     }
 
     this.previousTime = performance.now();
-    this.frame = requestAnimationFrame(this.animate);
+    this.renderReady = true;
+    this.resize();
   }
 
   /**
@@ -347,23 +391,24 @@ export class WaterApp {
    * Advances simulation time and draws the updated state on screen.
    */
   private animate = (time: number) => {
-    if (this.disposed) return;
-    if (this.host && (!this.active || document.hidden)) {
+    this.frame = null;
+    if (!this.canRender()) return;
+    const measured = this.performanceDiagnostics?.beginFrame(time, true) ?? false;
+    try {
+      const themeChanged = this.advanceTheme(time);
+      if (!this.controls.paused) {
+        // Advance physics simulation
+        this.update((time - this.previousTime) / 1000);
+        // Execute WebGL rendering pipeline passes
+        this.draw();
+      } else if (themeChanged) {
+        this.draw();
+      }
       this.previousTime = time;
-      this.frame = requestAnimationFrame(this.animate);
-      return;
+    } finally {
+      this.performanceDiagnostics?.endFrame(measured);
     }
-    const themeChanged = this.advanceTheme(time);
-    if (!this.controls.paused) {
-      // Advance physics simulation
-      this.update((time - this.previousTime) / 1000);
-      // Execute WebGL rendering pipeline passes
-      this.draw();
-    } else if (themeChanged) {
-      this.draw();
-    }
-    this.previousTime = time;
-    this.frame = requestAnimationFrame(this.animate);
+    this.startAnimation();
   };
 
   /**
@@ -420,30 +465,35 @@ export class WaterApp {
    * Runs sequentially through all WebGL passes (Refraction maps, Caustics maps, Pool walls, Water boundaries).
    */
   private draw = () => {
-    if (this.host && !this.active) return;
-    this.interaction.preparePausedDraw();
-    this.cameraController.apply(this.camera);
-    const poolWidth = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolWidth;
-    const poolHeight = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolHeight;
-    const poolLength = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolLength;
+    if (!this.canRender()) return;
+    const measured = this.performanceDiagnostics?.beginFrame(performance.now(), false) ?? false;
+    try {
+      this.interaction.preparePausedDraw();
+      this.cameraController.apply(this.camera);
+      const poolWidth = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolWidth;
+      const poolHeight = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolHeight;
+      const poolLength = this.controls.poolShape === 'Box' ? 1.0 : this.controls.poolLength;
 
-    // Bind object heightmap uniforms
-    this.objects.prepareRender(this.water, poolWidth, poolHeight, poolLength);
-    // 1. Render object shadow & reflection/refraction maps
-    this.renderer.updateObjectTextures(this.scene, this.camera, this.objects.active?.mesh ?? null);
-    // 2. Render dynamic caustics texture
-    this.renderer.updateCaustics(this.water);
-    // 3. Render pool walls and floor mesh
-    this.renderer.renderPool(this.water);
-    // 4. Render water surface meshes
-    this.renderer.renderWater(this.water, this.camera);
-    // 5. Draw final composited scene on screen
-    // CausticsPass uses a black clear color for its offscreen target.
-    // Restore the intended display clear color only before the final scene.
-    if (this.host) this.webglRenderer.setClearColor(this.clearColor.copy(this.dayClear).lerp(this.nightClear, this.nightMix), 1);
-    this.toys?.update(this.visualTime, this.nightMix);
-    this.webglRenderer.render(this.scene, this.camera);
-    if(this.onToyPosition) this.toys?.project(this.camera, this.onToyPosition);
+      // Bind object heightmap uniforms
+      this.objects.prepareRender(this.water, poolWidth, poolHeight, poolLength);
+      // 1. Render object shadow & reflection/refraction maps
+      this.renderer.updateObjectTextures(this.scene, this.camera, this.objects.active?.mesh ?? null);
+      // 2. Render dynamic caustics texture
+      this.renderer.updateCaustics(this.water);
+      // 3. Render pool walls and floor mesh
+      this.renderer.renderPool(this.water);
+      // 4. Render water surface meshes
+      this.renderer.renderWater(this.water, this.camera);
+      // 5. Draw final composited scene on screen
+      // CausticsPass uses a black clear color for its offscreen target.
+      // Restore the intended display clear color only before the final scene.
+      if (this.host) this.webglRenderer.setClearColor(this.clearColor.copy(this.dayClear).lerp(this.nightClear, this.nightMix), 1);
+      this.toys?.update(this.visualTime, this.nightMix);
+      this.webglRenderer.render(this.scene, this.camera);
+      if(this.onToyPosition) this.toys?.project(this.camera, this.onToyPosition);
+    } finally {
+      this.performanceDiagnostics?.endFrame(measured);
+    }
   };
 
   /**
@@ -451,15 +501,21 @@ export class WaterApp {
    * Desktop: canvas and info panel side by side. Mobile: info panel floats on top.
    */
   private resize = () => {
-    if (this.disposed || (this.host && (!this.active || !this.host.clientWidth || !this.host.clientHeight))) return;
+    if (this.disposed || !this.renderReady || (this.host && (!this.active || document.hidden))) return;
     const help = document.getElementById('help')!;
     const isMobile = window.matchMedia('(max-width: 600px)').matches;
 
     // Mobile uses full width, desktop subtracts help panel width
-    const width = Math.max(1, this.host ? this.host.clientWidth : isMobile ? window.innerWidth : window.innerWidth - help.clientWidth - 20);
-    const height = Math.max(1, this.host ? this.host.clientHeight : window.innerHeight);
+    const bounds = this.host?.getBoundingClientRect();
+    const width = this.host ? bounds!.width : Math.max(1, isMobile ? window.innerWidth : window.innerWidth - help.clientWidth - 20);
+    const height = this.host ? bounds!.height : Math.max(1, window.innerHeight);
 
-    if (this.host && width === this.lastWidth && height === this.lastHeight) return;
+    if (this.host && (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0)) return;
+    if (this.host && width === this.lastWidth && height === this.lastHeight) {
+      if (this.controls.paused) this.draw();
+      this.startAnimation();
+      return;
+    }
     this.lastWidth = width;
     this.lastHeight = height;
     this.camera.aspect = width / height;
@@ -477,6 +533,40 @@ export class WaterApp {
     this.webglRenderer.setSize(width, height);
     this.renderer.setSize(width, height);
     this.draw();
+    this.startAnimation();
+  };
+
+  private canRender() {
+    return !this.disposed && this.renderReady &&
+      (!this.host || (this.active && !document.hidden && this.lastWidth > 0 && this.lastHeight > 0));
+  }
+
+  private startAnimation() {
+    if (this.frame !== null || !this.canAnimate()) return;
+    this.frame = requestAnimationFrame(this.animate);
+  }
+
+  private canAnimate() {
+    return this.canRender() && (!this.controls?.paused || this.nightMix !== this.themeTarget);
+  }
+
+  private stopAnimation() {
+    if (this.frame === null) return;
+    cancelAnimationFrame(this.frame);
+    this.frame = null;
+  }
+
+  private onVisibilityChange = () => {
+    if (document.hidden) {
+      this.stopAnimation();
+      this.simulationDebt = 0;
+      return;
+    }
+    if (this.active) {
+      this.previousTime = performance.now();
+      this.simulationDebt = 0;
+      this.resize();
+    }
   };
 
   /**
@@ -506,7 +596,11 @@ export class WaterApp {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
-    cancelAnimationFrame(this.frame);
+    this.stopAnimation();
+    this.performanceDiagnostics?.disable();
+    if (this.performanceConsoleApi && window.stageyPoolPerf === this.performanceConsoleApi) {
+      delete window.stageyPoolPerf;
+    }
     this.observer?.disconnect();
     this.events.abort();
     this.interaction?.disconnect();

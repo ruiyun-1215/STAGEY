@@ -14,7 +14,7 @@ export function TicketsPage(){
  const selected=tickets.find(t=>t.id===ticketId);
  const filter=params.get('status');
  const visible=tickets.filter(t=>filter==='issued'||filter==='refunded'?t.status===filter:true);
- if(ticketId&&!selected)return <section className="concert-page"><h1>找不到電子票券</h1><p>此票券不存在，或對應的模擬訂單已清除。</p><Link to={"/tickets"+suffix}>返回我的票券</Link></section>;
+ if(ticketId&&!selected)return <section className="concert-page"><h1>找不到電子票券</h1><p>目前示範會員無法查看此票券，或此票券不存在。請確認會員身分，或返回我的票券。</p><Link to={"/tickets"+suffix}>返回我的票券</Link></section>;
  return <section className="concert-page">
  <p className="concert-eyebrow">STAGEY LIVE SERIES · DEMO</p><h1>{selected?'電子票券詳細資訊':'我的電子票券'}</h1>
  <p className="concert-disclaimer">課堂 DEMO：票券僅供系統流程展示，不可入場、轉售或兌換；非真實票券。</p>

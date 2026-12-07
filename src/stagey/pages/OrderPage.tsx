@@ -18,7 +18,7 @@ export function OrderPage(){
  useEffect(()=>{const tick=()=>{setNow(Date.now());try{expireOrders();}catch{setError('無法儲存訂單狀態，請確認瀏覽器儲存空間。');}};tick();const timer=window.setInterval(tick,1000);return()=>window.clearInterval(timer);},[]);
  const order=orders.find(o=>o.id===orderId);
  if(!orderId)return <section className="concert-page"><h1>模擬訂單紀錄</h1><p className="concert-disclaimer">此瀏覽器的課堂測試訂單，非真實交易。</p><p>目前示範會員：{member}</p><p><Link to={"/account"+suffix}>返回會員中心</Link> · <Link to={"/tickets"+suffix}>我的電子票券</Link></p>{orders.length===0&&<p>尚無訂單。</p>}{[...orders].sort((a,b)=>b.createdAt-a.createdAt).map(o=><section className="concert-panel" key={o.id}><h2>{getBookingContext(o.concertId,o.sessionId)?.concert.artist??o.concertId}</h2><p>{getBookingContext(o.concertId,o.sessionId)?.session.date}</p><Link to={'/orders/'+encodeURIComponent(o.id)+suffix}>{o.id}</Link><p>{o.releaseSourceId?'官方釋票購買 · ':'一般購票 · '}{labels[o.status]} · {money(o.total)} · {o.quantity} 張</p></section>)}{error&&<p role="alert">{error}</p>}<p><Link to="/concerts">返回演唱會列表</Link></p></section>;
- if(!order)return <section className="concert-page"><h1>找不到訂單</h1><Link to={"/orders"+suffix}>查看模擬訂單紀錄</Link></section>;
+ if(!order)return <section className="concert-page"><h1>找不到訂單</h1><p>目前示範會員無法查看此訂單，或此訂單不存在。請確認會員身分，或返回訂單紀錄。</p><Link to={"/orders"+suffix}>查看模擬訂單紀錄</Link></section>;
  const context=getBookingContext(order.concertId,order.sessionId);
  const remaining=Math.max(0,Math.ceil((order.expiresAt-now)/1000));
  const status=order.status==='pending'&&remaining===0?'expired':order.status;
