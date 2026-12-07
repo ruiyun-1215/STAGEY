@@ -23,7 +23,7 @@ export function App() {
   const member=useDemoMember();
   const home = pathname === '/';
   const main = usePageEntrance(pathname);
-  const transition = usePoolTransition(home);
+  const transition = usePoolTransition(pathname);
   const previousPath = useRef(pathname);
   const [theme, setTheme] = useState<'day' | 'night'>('day');
   useEffect(() => {

@@ -179,3 +179,36 @@ main .pool-hero-copy h1 { font-family: "Aptos", "Segoe UI", "Microsoft JhengHei 
 @media (prefers-reduced-motion: reduce) {
   .toy-link span { transition: none; }
 }
+
+.shared-transition-overlay {
+  position: fixed;
+  z-index: 1000;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: top left;
+  will-change: transform, opacity;
+}
+.shared-pool-proxy {
+  background: #f6f2e9;
+  border-radius: 0;
+}
+.shared-pool-proxy .pool-host {
+  background:
+    radial-gradient(ellipse at 50% 48%, #63b6d2 0 38%, #348ba9 52%, transparent 53%),
+    linear-gradient(135deg, #ded8cc, #f6f2e9);
+}
+.stagey-app[data-theme="night"] .shared-pool-proxy { background: #172b3c; }
+.stagey-app[data-theme="night"] .shared-pool-proxy .pool-host {
+  background:
+    radial-gradient(ellipse at 50% 48%, #1a5270 0 38%, #103653 52%, transparent 53%),
+    linear-gradient(135deg, #172b3c, #294457);
+}
+.toy-link.toy-transition-selected span {
+  transform: translateY(18%) scale(.96);
+  box-shadow: 0 3px 10px rgb(7 50 75 / 22%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shared-transition-overlay { display: none; }
+  .toy-link.toy-transition-selected span { transform: translateY(18%); }
+}
