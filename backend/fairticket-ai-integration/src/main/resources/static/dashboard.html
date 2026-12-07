@@ -1,0 +1,778 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FairTicket AI | Security Center</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0f172a;
+            color: #f8fafc;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            padding: 24px 5%;
+            background: #111827;
+            border-bottom: 1px solid #334155;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #38bdf8;
+        }
+
+        header p {
+            color: #94a3b8;
+            margin-bottom: 0;
+        }
+
+        main {
+            max-width: 1500px;
+            margin: auto;
+            padding: 30px 5%;
+        }
+
+        h2 {
+            margin-top: 35px;
+            font-size: 20px;
+        }
+
+        .status {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        .label {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .number {
+            font-size: 34px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .green {
+            color: #4ade80;
+        }
+
+        .yellow {
+            color: #fbbf24;
+        }
+
+        .red {
+            color: #f87171;
+        }
+
+        .blue {
+            color: #38bdf8;
+        }
+
+        .chart {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 16px;
+        }
+
+        .track {
+            background: #334155;
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .bar {
+            height: 100%;
+            background: #38bdf8;
+            transition: width 0.3s;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            background: #1e293b;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+            font-size: 14px;
+        }
+
+        th {
+            color: #94a3b8;
+        }
+
+        select {
+            background: #1e293b;
+            color: white;
+            padding: 10px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+            margin-right: 18px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        canvas {
+            width: 100%;
+            display: block;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>FairTicket AI</h1>
+
+    <p>Intelligent Ticket Protection Center</p>
+
+</header>
+
+<main>
+
+    <a href="/index.html">購票網站</a>
+
+    <a href="/simulator.html">異常行為模擬器</a>
+
+    <p class="status" id="status">
+        正在連接監控服務...
+    </p>
+
+    <h2>STAGEY｜付款前風險檢查（不代表付款成功）</h2>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="label">後端風險檢查</div>
+            <div class="number blue" id="riskChecks">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">低風險允許繼續</div>
+            <div class="number green" id="riskAllowed">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">要求 OTP</div>
+            <div class="number yellow" id="riskVerification">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">高風險攔截</div>
+            <div class="number red" id="riskBlocked">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">示範身分拒絕</div>
+            <div class="number red" id="riskIdentityRejected">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">無效風險請求</div>
+            <div class="number" id="riskInvalidRequests">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">OTP 嘗試 / 成功</div>
+            <div class="number blue">
+                <span id="riskOtpAttempts">0</span> /
+                <span id="riskOtpSuccess">0</span>
+            </div>
+        </div>
+
+    </div>
+
+    <h2>01｜實際購票流程監控</h2>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="label">購票請求</div>
+            <div class="number blue"
+                 id="purchaseRequests">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">成功購票</div>
+            <div class="number green"
+                 id="purchaseSuccess">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">要求額外驗證</div>
+            <div class="number yellow"
+                 id="purchaseVerification">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">高風險攔截</div>
+            <div class="number red"
+                 id="purchaseBlocked">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">限購拒絕</div>
+            <div class="number red"
+                 id="limitRejected">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">身分認證失敗</div>
+            <div class="number red"
+                 id="identityRejected">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">無效請求</div>
+            <div class="number"
+                 id="invalidRequests">0</div>
+        </div>
+
+    </div>
+
+    <h2>02｜OTP 額外驗證成效</h2>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="label">驗證嘗試</div>
+            <div class="number"
+                 id="otpAttempts">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">驗證成功</div>
+            <div class="number green"
+                 id="otpSuccess">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">OTP 驗證成功率</div>
+            <div class="number blue"
+                 id="otpSuccessRate">—</div>
+        </div>
+
+    </div>
+
+    <h2>03｜異常行為模擬測試</h2>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="label">模擬樣本</div>
+            <div class="number blue"
+                 id="simulationTotal">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">低風險放行</div>
+            <div class="number green"
+                 id="simulationAllowed">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">中風險驗證</div>
+            <div class="number yellow"
+                 id="simulationVerification">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">高風險攔截</div>
+            <div class="number red"
+                 id="simulationBlocked">0</div>
+        </div>
+
+    </div>
+
+    <h2>04｜AI Risk Score Monitoring</h2>
+
+    <div class="chart">
+
+        <p class="status">
+            MEDIUM ≥ 0.580 ｜ HIGH ≥ 0.630
+            ｜ 固定規則可直接判定 HIGH
+        </p>
+
+        <canvas id="riskChart"></canvas>
+
+    </div>
+
+    <h2>05｜Research Performance</h2>
+
+    <p class="status">
+        10,000 筆獨立模擬測試樣本研究結果
+    </p>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="label">異常偵測率</div>
+            <div class="number green">89.20%</div>
+        </div>
+
+        <div class="card">
+            <div class="label">正常行為誤判率</div>
+            <div class="number yellow">4.86%</div>
+        </div>
+
+        <div class="card">
+            <div class="label">整體準確率</div>
+            <div class="number blue">92.17%</div>
+        </div>
+
+        <div class="card">
+            <div class="label">F1 Score</div>
+            <div class="number blue">91.93%</div>
+        </div>
+
+    </div>
+
+    <div class="chart">
+
+        <h3>Detection Rate Comparison</h3>
+
+        <p>固定規則 — 70.90%</p>
+        <div class="track">
+            <div class="bar"
+                 style="width:70.9%;background:#64748b">
+            </div>
+        </div>
+
+        <p>AI V1 + Rules — 81.82%</p>
+        <div class="track">
+            <div class="bar"
+                 style="width:81.82%">
+            </div>
+        </div>
+
+        <p>AI V2 + Rules — 74.52%</p>
+        <div class="track">
+            <div class="bar"
+                 style="width:74.52%">
+            </div>
+        </div>
+
+        <p>AI V3 + Rules — 89.20%</p>
+        <div class="track">
+            <div class="bar"
+                 style="width:89.2%;background:#4ade80">
+            </div>
+        </div>
+
+    </div>
+
+    <h2>06｜即時事件紀錄</h2>
+
+    <select id="sourceFilter" onchange="renderLogs()">
+
+        <option value="ALL">全部紀錄</option>
+        <option value="PURCHASE">實際購票</option>
+        <option value="RISK_CHECK">STAGEY 付款前風險檢查</option>
+        <option value="SIMULATION">模擬測試</option>
+        <option value="OTP">OTP 驗證</option>
+
+    </select>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>時間</th>
+                    <th>來源</th>
+                    <th>請求次數</th>
+                    <th>平均間隔(ms)</th>
+                    <th>AI Score</th>
+                    <th>風險</th>
+                    <th>處理結果</th>
+                </tr>
+            </thead>
+
+            <tbody id="logs"></tbody>
+
+        </table>
+
+    </div>
+
+</main>
+
+<footer>
+
+    FairTicket AI — Academic Research Prototype
+
+</footer>
+
+<script>
+
+    let latestLogs = [];
+
+    const labels = {
+
+        PURCHASE: "實際購票",
+        RISK_CHECK: "STAGEY 付款前風險檢查",
+        SIMULATION: "模擬測試",
+        OTP: "OTP 驗證",
+
+        RISK_ALLOWED: "風險檢查通過（非付款）",
+        RISK_VERIFICATION: "要求 OTP（非付款）",
+        RISK_BLOCKED: "風險攔截（非付款）",
+        RISK_IDENTITY_REJECTED: "身分認證失敗",
+        RISK_INVALID: "無效請求",
+        RISK_OTP_FAILED: "OTP 驗證失敗",
+        RISK_OTP_SUCCESS: "OTP 通過（非付款）",
+
+        ALLOWED: "放行",
+        BLOCKED: "攔截",
+        VERIFICATION: "要求驗證",
+        LIMIT_REJECTED: "超過限購",
+        IDENTITY_REJECTED: "身分認證失敗",
+        INVALID: "無效請求",
+
+        OTP_FAILED: "驗證失敗",
+        OTP_PURCHASE_SUCCESS: "驗證後購票成功",
+        OTP_LIMIT_REJECTED: "驗證成功但超過限購"
+    };
+
+    function renderLogs() {
+
+        const filter =
+            document.getElementById("sourceFilter").value;
+
+        const tbody =
+            document.getElementById("logs");
+
+        tbody.replaceChildren();
+
+        latestLogs.filter(log =>
+            filter === "ALL" || log.source === filter
+        ).forEach(log => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+
+                log.id,
+
+                new Date(log.timestamp)
+                    .toLocaleTimeString(),
+
+                labels[log.source] || log.source,
+
+                log.requestCount ?? "—",
+
+                log.averageInterval == null
+                    ? "—"
+                    : Number(log.averageInterval).toFixed(2),
+
+                log.score == null
+                    ? "—"
+                    : Number(log.score).toFixed(4),
+
+                log.risk,
+
+                labels[log.action] || log.action
+            ];
+
+            values.forEach((value, index) => {
+
+                const cell =
+                    document.createElement("td");
+
+                cell.textContent = value;
+
+                if (index === 6) {
+
+                    cell.className =
+                        value === "HIGH" ? "red"
+                        : value === "MEDIUM" ? "yellow"
+                        : value === "LOW" ? "green" : "";
+                }
+
+                row.appendChild(cell);
+            });
+
+            tbody.appendChild(row);
+        });
+    }
+
+    function drawChart() {
+
+        const canvas =
+            document.getElementById("riskChart");
+
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = Math.max(
+            280, canvas.clientWidth
+        );
+
+        canvas.height = 240;
+
+        const width = canvas.width;
+
+        const height = canvas.height;
+
+        const left = 45;
+        const right = width - 20;
+        const top = 15;
+        const bottom = height - 30;
+
+        const y = score =>
+            bottom - score * (bottom - top);
+
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.fillStyle = "#22c55e15";
+
+        ctx.fillRect(
+            left, y(0.58),
+            right - left,
+            bottom - y(0.58)
+        );
+
+        ctx.fillStyle = "#f59e0b20";
+
+        ctx.fillRect(
+            left, y(0.63),
+            right - left,
+            y(0.58) - y(0.63)
+        );
+
+        ctx.fillStyle = "#ef444420";
+
+        ctx.fillRect(
+            left, top,
+            right - left,
+            y(0.63) - top
+        );
+
+        ctx.font = "12px Arial";
+
+        [0, 0.25, 0.58, 0.63, 0.75, 1]
+            .forEach(value => {
+
+                ctx.fillStyle = "#94a3b8";
+
+                ctx.fillText(
+                    value.toFixed(2),
+                    5, y(value) + 4
+                );
+
+                ctx.strokeStyle = "#475569";
+
+                ctx.beginPath();
+
+                ctx.moveTo(left, y(value));
+
+                ctx.lineTo(right, y(value));
+
+                ctx.stroke();
+            });
+
+        const data = latestLogs
+
+            .filter(log =>
+                (log.source === "PURCHASE"
+                    || log.source === "RISK_CHECK")
+                && log.score != null
+            )
+
+            .slice(0, 30)
+
+            .reverse();
+
+        if (data.length === 0) {
+
+            ctx.fillStyle = "#94a3b8";
+
+            ctx.fillText(
+                "尚無實際購票 AI 分數",
+                left + 15, 100
+            );
+
+            return;
+        }
+
+        ctx.strokeStyle = "#38bdf8";
+
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+
+        data.forEach((log, index) => {
+
+            const x = left + index
+                * (right - left)
+                / Math.max(1, data.length - 1);
+
+            const py = y(log.score);
+
+            if (index === 0) {
+                ctx.moveTo(x, py);
+            } else {
+                ctx.lineTo(x, py);
+            }
+        });
+
+        ctx.stroke();
+
+        data.forEach((log, index) => {
+
+            const x = left + index
+                * (right - left)
+                / Math.max(1, data.length - 1);
+
+            ctx.fillStyle =
+                log.risk === "HIGH" ? "#f87171"
+                : log.risk === "MEDIUM" ? "#fbbf24"
+                : "#4ade80";
+
+            ctx.beginPath();
+
+            ctx.arc(x, y(log.score), 4, 0, Math.PI * 2);
+
+            ctx.fill();
+        });
+    }
+
+    async function loadStats() {
+
+        try {
+
+            const response = await fetch("/api/stats");
+
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+
+            const stats = await response.json();
+
+            const fields = [
+
+                "purchaseRequests",
+                "purchaseSuccess",
+                "purchaseVerification",
+                "purchaseBlocked",
+                "limitRejected",
+                "identityRejected",
+                "invalidRequests",
+
+                "otpAttempts",
+                "otpSuccess",
+
+                "simulationTotal",
+                "simulationAllowed",
+                "simulationVerification",
+                "simulationBlocked",
+
+                "riskChecks",
+                "riskAllowed",
+                "riskVerification",
+                "riskBlocked",
+                "riskIdentityRejected",
+                "riskInvalidRequests",
+                "riskOtpAttempts",
+                "riskOtpSuccess"
+            ];
+
+            fields.forEach(key => {
+
+                document.getElementById(key).textContent =
+                    stats[key] ?? "—";
+            });
+
+            document.getElementById(
+                "otpSuccessRate"
+            ).textContent = stats.otpAttempts > 0
+                ? Number(stats.otpSuccessRate)
+                    .toFixed(1) + "%"
+                : "—";
+
+            latestLogs = stats.logs || [];
+
+            renderLogs();
+
+            drawChart();
+
+            document.getElementById("status")
+                .textContent =
+                "● 已連線 | Isolation Forest V3"
+                + " | 更新時間："
+                + new Date().toLocaleTimeString();
+
+        } catch (error) {
+
+            document.getElementById("status")
+                .textContent =
+                "監控服務連線失敗，畫面可能為舊資料";
+
+        } finally {
+
+            setTimeout(loadStats, 1000);
+        }
+    }
+
+    window.addEventListener("resize", drawChart);
+
+    loadStats();
+
+</script>
+
+</body>
+
+</html>

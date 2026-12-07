@@ -67,11 +67,11 @@ export class WaterApp {
   private themeStarted = 0;
   private themeDuration = 550;
   private readonly dayDeck = new THREE.Color(0xffffff);
-  private readonly nightDeck = new THREE.Color(0x555c64);
+  private readonly nightDeck = new THREE.Color(0x172b3c);
   private readonly dayRim = new THREE.Color(poolLayout.rim);
-  private readonly nightRim = new THREE.Color(0x526c7c);
+  private readonly nightRim = new THREE.Color(0x294457);
   private readonly dayClear = new THREE.Color(poolLayout.background);
-  private readonly nightClear = new THREE.Color(0x343b43);
+  private readonly nightClear = new THREE.Color(0x172b3c);
   private readonly clearColor = new THREE.Color();
   private applyTheme(value: number) {
     if (!this.host || this.disposed || !this.deck || !this.rim || !this.interaction) return;
@@ -94,7 +94,7 @@ export class WaterApp {
       this.startAnimation();
     }
   }
-  setToyHover(index: number) { this.toys?.setHover(index); if (this.controls?.paused) this.draw(); }
+  setToyHover(index: number) { this.toys?.setHover(index, this.controls?.paused ?? false); if (this.controls?.paused) this.draw(); }
   private advanceTheme(time: number) {
     if (!this.host || this.nightMix === this.themeTarget) return false;
     const t = this.themeDuration ? Math.min(1, Math.max(0, (time - this.themeStarted) / this.themeDuration)) : 1;

@@ -63,3 +63,57 @@ Reuse concert panels for order summary, countdown, explicit simulated payment ac
 
 ### V0.3-E
 Reuse concert panels for ticket list and details. Explicit demo labels and text identifiers; no imitation QR. Preserve pool and navigation visuals.
+
+## V0.9-A 全站 UI 基礎（2026-12-07）
+
+V0.9-A 延續本文件既有泳池及黏土入口方向，集中精煉共用介面；不改動泳池模型、shader、Canvas 生命週期、路由、會員來源或交易流程。
+
+### 品牌與字體
+
+- STAGEY.、Hi, I'm STAGEY. 及 Your next stage starts here. 保持原文案。
+- 功能介面採 premium playful、modern editorial 與 soft-clay 細節；保留泳池藍及六個入口的色彩識別，內容層級以清晰資訊為先。
+- 採本機系統字體 fallback（Aptos、Segoe UI、Microsoft JhengHei、Noto Sans TC）；不要求載入外部 CDN 字體。中英文沿用一致字重與行距，不以額外字距塑造繁體中文字形。
+
+### Semantic tokens
+
+Light / night 均由 `.stagey-app[data-theme]` 提供相同語意 token 名稱，元件應引用語意而非自行定義一套 theme：
+
+| Token | Light | Night |
+|---|---|---|
+| Page / surface / raised surface | `#F7F8F4` / `#FFFFFF` / `#FFFFFF` | `#101C29` / `#1C3042` / `#243B4E` |
+| Primary / secondary / muted text | `#173B50` / `#456373` / `#637987` | `#E6F0F3` / `#B3C5CE` / `#9BB0BC` |
+| Border | `#D2DEE1` | `#3C596B` |
+| Action / hover / action text | `#2F718A` / `#245A70` / `#FFFFFF` | `#B8E3EE` / `#D2F0F5` / `#173B50` |
+| Focus / success / warning / error | `#438DAA` / `#176845` / `#85551A` / `#A33B48` | `#B8E3EE` / `#92DDB4` / `#F1CC83` / `#F4A4AB` |
+
+Tokens 亦涵蓋 disabled 色、radius、spacing、content max-width、card shadow、UI transition duration 及六類功能識別色。功能狀態仍須提供文字，不得只依顏色傳達。
+
+### 文字、版面及互動
+
+- 內容 max-width 1320px；共用 main、子頁 sidebar gap、card surface 與表單尺寸使用一致節奏；一般內文維持 16px/1.6，頁標題依 viewport 適度縮放。
+- 標籤與欄位保持關聯；checkbox/radio 為固定觸控尺寸，不套用文字欄位的 100% 寬度。按鈕不預設滿版；disabled、pressed、focus-visible 均有獨立狀態。
+- 訂單、票券、公告及認領識別碼允許安全換行；搜尋欄保留原本中文 composition 流程。
+- UI hover/focus/click transition 約 160ms；保留既有泳池主題轉場，並尊重 `prefers-reduced-motion`。
+
+### Header、迷你泳池及主題
+
+- Header 仍提供原有 STAGEY.、所有路由導覽、全站共享 DEMO-A/B 選擇器及日夜按鈕；窄螢幕導覽換行，會員選擇器與主題按鈕不互相覆蓋。
+- 子頁保留 CSS 迷你泳池與原六個入口。桌面使用 sidebar，窄版改成較寬的文字/玩偶入口網格；active、hover、focus 均可辨識。
+- 使用既有 React theme state，不新增 LocalStorage theme key。日夜只切換共用語意 token；不 remount WaterApp。
+
+### 功能色方向
+
+歐美演唱會 #EFA9BC、日韓演唱會 #B8AAE4、座位視角 #AFDCCB、官方讓票 #F2BC9C、失物招領 #EFA66E、會員中心 #F4DC83。色彩用於柔和 clay 入口及服務識別，重要文案採符合可讀性的深色，不直接以粉彩字色承載關鍵資訊。
+
+## V0.9-B 泳池美術與入口互動（2026-12-07）
+
+V0.9-B 在不改泳池尺寸、相機、Canvas/WaterApp 生命週期、路由與六入口識別的前提下，細化首頁環境和玩偶表面：
+
+- 日間 deck 使用暖白磁磚 `#F6F2E9`、磁磚縫 `#E4DED2`，池內與圓角池沿使用柔和暖白 `#F1EDE4` / `#F7F4EC`；水面及池底吸收色降低藍色飽和，保留原即時波紋、反射及 caustics。
+- 夜間 pool deck/外側背景採 Midnight 深藍灰 `#172B3C`，池沿 `#294457`，外側柔光改為低彩度月光藍；水面繼續使用同一 Shader、波面及 caustics，只調整現有夜間顏色與周邊光暈。
+- 既有玩偶幾何/材質重用；耳機耳罩加厚並拓寬頭帶，應援棒手柄更圓厚，相機快門改為柔圓凸點，救生圈截面微增厚，小鴨頭身及喙部調整。票券維持奶油白與蜜桃色雙層、圓角、票根/壓印細節。
+- 接觸陰影降低不透明度，漂浮幅度仍小且自然；Hover 在現有 WaterApp RAF 中平順縮放回饋。Reduced-motion 及手動暫停時 hover 立即到位；CSS active 狀態提供不阻塞導覽的短暫點擊回饋。
+- 首頁品牌字改用深海色/低成本柔和文字陰影，夜間使用 Moonlight `#DDF4FA`；功能標籤保留既有連結投影定位與觸控 hit target。入口提示改為「點擊漂浮玩偶，探索你的下一場演唱會。」；波紋與空白鍵操作保留為次要提示。原始泳池測試/作者資訊連結仍保留。
+- Sidebar 沿用六個既有 emoji、`toyEntries` 顏色與 CSS-only mini-pool，不建立額外 Canvas；完整圖示資產留待 V0.9-C。
+
+沿用 V0.9-A 的品牌 tokens、字體、頁面元件與互動規範；本段僅增補首頁泳池及玩偶專用視覺規則。

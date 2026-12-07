@@ -30,7 +30,7 @@ const float IOR_WATER = 1.333;
 
 // Water color tints for light absorption simulation
 #ifdef STAGEY_VISUAL
-const vec3 abovewaterColor = vec3(0.22, 0.68, 1.0);
+const vec3 abovewaterColor = vec3(0.36, 0.70, 0.86);
 #else
 const vec3 abovewaterColor = vec3(0.25, 1.0, 1.25);
 #endif
@@ -728,7 +728,7 @@ void main() {
   // Broad and tight sun lobes, derived from the actual simulated normal.
   // Keep highlights bounded and do not replace the refracted tile image.
   float alignment = max(0.0, dot(reflectedRay, light));
-  float sunlight = 0.022 * pow(alignment, 48.0) + 0.055 * pow(alignment, 240.0);
+  float sunlight = 0.016 * pow(alignment, 48.0) + 0.038 * pow(alignment, 240.0);
   vec3 daylight = mix(refractedColor, reflectedColor, fresnel);
   vec3 dayColor = daylight + sunlight * vec3(1.0, 0.96, 0.86);
   if (nightMix <= 0.0) {
@@ -741,9 +741,9 @@ void main() {
   float perimeter = exp(-max(edgeDist, 0.0) * 15.0);
   float glow = exp(-max(edgeDist, 0.0) * 3.8);
   float shimmer = 0.55 + 0.45 * clamp(daylight.b, 0.0, 1.0);
-  vec3 nightColor = daylight * vec3(0.20, 0.43, 0.58) + vec3(0.008, 0.027, 0.055);
-  nightColor += vec3(0.025, 0.25, 0.35) * glow * shimmer;
-  nightColor += vec3(0.07, 0.42, 0.55) * perimeter * shimmer;
+  vec3 nightColor = daylight * vec3(0.14, 0.32, 0.45) + vec3(0.004, 0.018, 0.035);
+  nightColor += vec3(0.012, 0.12, 0.19) * glow * shimmer;
+  nightColor += vec3(0.03, 0.19, 0.27) * perimeter * shimmer;
   gl_FragColor = vec4(mix(dayColor, nightColor, nightMix), 1.0);
 #else
   gl_FragColor = vec4(mix(refractedColor, reflectedColor, fresnel), 1.0);

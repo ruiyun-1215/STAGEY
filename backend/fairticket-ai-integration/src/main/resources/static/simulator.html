@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FairTicket AI - Bot Simulator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            padding: 24px;
+            background: #1e293b;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        p {
+            color: #94a3b8;
+            line-height: 1.8;
+        }
+
+        .warning {
+            color: #fbbf24;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 20px;
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #64748b;
+            cursor: not-allowed;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .stat {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .number {
+            font-size: 36px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .green {
+            color: #4ade80;
+        }
+
+        .yellow {
+            color: #fbbf24;
+        }
+
+        .red {
+            color: #f87171;
+        }
+
+        .blue {
+            color: #60a5fa;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        a {
+            color: #60a5fa;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>FairTicket AI | Bot Simulator</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>黃牛行為模擬器</h1>
+
+        <p>
+            模擬自動化購票程式的異常行為特徵，
+            測試 Isolation Forest AI 模型的防護能力。
+        </p>
+
+        <p class="warning">
+            僅限本機研究及測試使用，
+            不會對外部售票網站發送請求。
+        </p>
+
+        <button id="startButton"
+                onclick="startSimulation()">
+
+            開始模擬黃牛行為
+
+        </button>
+
+        <p id="status">等待測試開始...</p>
+
+        <div class="stats">
+
+            <div class="stat">
+                模擬樣本數
+                <div id="total"
+                     class="number blue">0</div>
+            </div>
+
+            <div class="stat">
+                正常放行
+                <div id="allowed"
+                     class="number green">0</div>
+            </div>
+
+            <div class="stat">
+                額外驗證
+                <div id="verification"
+                     class="number yellow">0</div>
+            </div>
+
+            <div class="stat">
+                高風險攔截判定
+                <div id="blocked"
+                     class="number red">0</div>
+            </div>
+
+        </div>
+
+        <p>
+            <a href="/dashboard.html" target="_blank">
+                開啟 AI 即時監控後台
+            </a>
+        </p>
+
+        <p>
+            <a href="/index.html" target="_blank">
+                開啟一般購票網站
+            </a>
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+    async function startSimulation() {
+
+        const button =
+            document.getElementById("startButton");
+
+        const status =
+            document.getElementById("status");
+
+        button.disabled = true;
+        status.innerText = "AI 正在分析模擬資料...";
+
+        try {
+
+            const response = await fetch(
+                "/api/simulate",
+                { method: "POST" }
+            );
+
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("total")
+                .innerText = data.total;
+
+            document.getElementById("allowed")
+                .innerText = data.allowed;
+
+            document.getElementById("verification")
+                .innerText = data.verification;
+
+            document.getElementById("blocked")
+                .innerText = data.blocked;
+
+            status.innerText = "AI 模擬偵測完成";
+
+        } catch (error) {
+
+            status.innerText = "測試失敗，請確認伺服器";
+
+        } finally {
+
+            button.disabled = false;
+        }
+    }
+
+</script>
+
+</body>
+</html>
