@@ -113,3 +113,10 @@
 - README 換為 STAGEY 專案說明；新增 V1.1 整合紀錄與部署指南；Master Plan、API Contract、Test Plan 更新實際狀態，不刪除舊開發紀錄。
 - Footer、FairTicket Dashboard 與 Simulator 增列課堂原型、模擬資料與合成樣本限制。未改模型、風險規則、OTP、交易資料結構／LocalStorage keys、Canvas、Shader、幾何或動畫。
 - V1.2 公開部署尚須存取控制、HTTPS、正式 API 設定及靜態檔案衝突驗證；本階段未部署。
+
+## 2026-12-08 · V1.2 最終部署封裝與期末展示準備
+- 新增 Node/npm、Maven/Java 21 多階段 Dockerfile、`.dockerignore` 及免費、關閉自動部署的 `render.yaml`；不修改套件版本或納入生成的 `dist/`、`target/`、JAR。
+- Vite 僅在 `render-demo` build mode 使用 `/stagey/`；本機一般 base 與 `/api` dev proxy 保留。正式空 API base 使用同源 `/api/...`。
+- 新增 `render-demo` profile：使用 Render `PORT`、`0.0.0.0`、無敏感 `/health`、根路徑導向 STAGEY。伺服器 Basic Auth 保護所有其餘路徑，API 有每服務實例 120 次／分鐘上限；D1 Controller 不載入，不啟用 CORS config。MEDIUM 無公開 OTP delivery，維持拒絕放行。
+- 更新 README、部署指南、Master Plan；新增 V1.2 最終部署紀錄及期末展示指南。未更動模型、OTP 邏輯、交易業務、LocalStorage keys、視覺、池面、Canvas 或 GSAP。
+- 驗收及 Docker/Render 狀態以 `docs/final-deployment-v1.2.md` 的實際結果為準；未 commit、push、建立 Render 服務或部署。

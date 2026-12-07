@@ -29,3 +29,8 @@ V0.0-A 原始環境驗收；V0.0-B 基線、文件、前端架構及泳池封裝
 - STAGEY 訂單、票券、會員及付款仍為瀏覽器端模擬；FairTicket AI 只提供付款前示範風險判定。Simulator／D1 合成測試不是實際交易或真實環境準確率。
 - 本機展示 RC 與公開部署就緒為不同狀態。V1.2 公開前需先處理 Dashboard、Simulator、購票測試 API 的授權／存取限制、HTTPS、正式 API base/CORS，並驗證不覆蓋 FairTicket 原始 `static/index.html` 的靜態資源整合方案。
 - 詳見 [V1.1 最終整合紀錄](final-integration-v1.1.md) 與 [部署指南](DEPLOYMENT_GUIDE.md)。V1.2 尚未開始。
+
+## V1.2 最終封裝與 Render 展示部署（2026-12-08）
+- 以 `render-demo` profile 在單一 Spring Boot Docker 服務同源提供 `/stagey/`、FairTicket `/api/...` 與匿名無敏感資訊 `/health`；本機 Vite base、8082/8083 profiles 保留。
+- 使用 Docker 多階段生成正式 Vite build 並 Maven package；保護路徑採應用層 Basic Auth，D1 Controller 在 render profile 排除，MEDIUM OTP 缺少正式傳遞仍 fail-closed。
+- 只完成本機有限封裝驗收；Docker/Render image 建置與公開部署未驗證、未執行。結論及限制見 [V1.2 最終部署紀錄](final-deployment-v1.2.md) 與 [期末展示指南](FINAL_DEMO_GUIDE.md)。

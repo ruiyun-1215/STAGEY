@@ -26,10 +26,10 @@ STAGEY 是系統分析與設計課程的演唱會整合服務展示原型，示�
 
    ```cmd
    npm.cmd ci
-   npm.cmd run dev
+   npm.cmd run dev -- --host 127.0.0.1 --port 5174 --strictPort
    ```
 
-   Vite 預設使用 `http://localhost:5173`，開發 `/api` proxy 預設轉送至 `http://127.0.0.1:8082`。
+   本機展示網址為 `http://127.0.0.1:5174/`；開發 `/api` proxy 預設轉送至 `http://127.0.0.1:8082`。若指定埠已被其他程序使用，不要停止該程序，改用可用埠啟動並以實際網址展示。
 
 2. 如需 FairTicket AI 後端，另開終端機：
 
@@ -46,7 +46,7 @@ STAGEY 是系統分析與設計課程的演唱會整合服務展示原型，示�
    npm.cmd run build
    ```
 
-   Vite 輸出 `dist/`，包含 STAGEY `index.html` 及原始獨立 `pool.html`。正式建置／preview 的 API 設定見 [部署指南](docs/DEPLOYMENT_GUIDE.md)。
+   一般 build 輸出 `dist/`，包含 STAGEY `index.html` 及原始獨立 `pool.html`。Render Docker build 使用 `render-demo` mode，將前端放在 `/stagey/` 並由同一 Spring Boot 服務提供 `/api/...`。設定與驗收狀態見 [部署指南](docs/DEPLOYMENT_GUIDE.md) 及 [V1.2 最終部署紀錄](docs/final-deployment-v1.2.md)。
 
 ## 課堂展示限制
 
@@ -60,6 +60,7 @@ STAGEY 是系統分析與設計課程的演唱會整合服務展示原型，示�
 
 - [V1.1 最終整合與驗收紀錄](docs/final-integration-v1.1.md)
 - [V1.2 部署準備指南](docs/DEPLOYMENT_GUIDE.md)
+- [V1.2 最終部署紀錄](docs/final-deployment-v1.2.md) · [期末展示操作指南](docs/FINAL_DEMO_GUIDE.md)
 - [Master Plan](docs/MASTER_PLAN.md) · [Changelog](docs/CHANGELOG.md)
 - [API Contract](docs/API_CONTRACT.md) · [Test Plan](docs/TEST_PLAN.md)
 - [Design System](docs/DESIGN_SYSTEM.md)

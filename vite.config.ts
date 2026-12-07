@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => {
   const apiTarget = env.FAIRTICKET_API_TARGET || 'http://127.0.0.1:8082'
 
   return {
-    base: './',
+    base: mode === 'render-demo' ? '/stagey/' : './',
     plugins: [react(), glsl()],
     server: {
       proxy: {
