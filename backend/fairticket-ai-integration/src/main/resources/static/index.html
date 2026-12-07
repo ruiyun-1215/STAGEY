@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FairTicket AI</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f4f6;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 8%;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .banner {
+            background: linear-gradient(
+                120deg, #172554, #4f46e5
+            );
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px #00000010;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        #result {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .security {
+            color: #15803d;
+            text-align: center;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #00000080;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .modal-content h2 {
+            color: #d97706;
+        }
+
+        .cancel {
+            background: #64748b;
+            margin-top: 10px;
+        }
+
+        #verificationResult {
+            color: #dc2626;
+            text-align: center;
+        }
+
+        #otp {
+            font-size: 24px;
+            letter-spacing: 8px;
+            text-align: center;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header>FairTicket AI</header>
+
+<section class="banner">
+    <h1>2027 MUSIC FESTIVAL</h1>
+    <p>Stop the Bots, Not the Fans.</p>
+</section>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>演唱會購票</h2>
+        <p>公平購票，讓每一份熱愛都有機會。</p>
+
+        <label for="name">姓名</label>
+        <input id="name" type="text"
+               placeholder="請輸入測試姓名">
+
+        <label for="identity">實名認證代碼</label>
+        <input id="identity" type="text"
+               placeholder="請輸入虛構測試代碼">
+
+        <label for="area">票券區域</label>
+        <select id="area">
+            <option value="A">A 區 — NT$ 4,800</option>
+            <option value="B">B 區 — NT$ 3,200</option>
+            <option value="C">C 區 — NT$ 1,800</option>
+        </select>
+
+        <label for="quantity">購票數量</label>
+        <select id="quantity">
+            <option value="1">1 張</option>
+            <option value="2">2 張</option>
+            <option value="3">3 張</option>
+            <option value="4">4 張</option>
+        </select>
+
+        <button id="purchaseButton" onclick="purchase()">
+            確認購票
+        </button>
+
+        <p id="result" aria-live="polite"></p>
+
+        <div class="security">
+            AI 智慧防黃牛系統 — 開發測試版
+        </div>
+
+    </div>
+</div>
+
+<!-- 額外驗證視窗 -->
+<div class="modal" id="verificationModal">
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="verificationTitle">
+
+        <h2 id="verificationTitle">額外安全驗證</h2>
+
+        <p>
+            為確保購票公平性，
+            請輸入六位數安全驗證碼。
+        </p>
+
+        <p>測試版驗證碼請至 VS Code Terminal 查看。</p>
+
+        <label for="otp">一次性驗證碼</label>
+
+        <input id="otp"
+               type="text"
+               inputmode="numeric"
+               maxlength="6"
+               autocomplete="one-time-code"
+               placeholder="000000">
+
+        <p id="verificationResult"
+           aria-live="polite"></p>
+
+        <button id="verifyButton"
+                onclick="verifyPurchase()">
+
+            確認驗證
+
+        </button>
+
+        <button id="cancelButton"
+                class="cancel"
+                onclick="closeModal()">
+
+            取消交易
+
+        </button>
+
+    </div>
+</div>
+
+<script>
+
+    let pendingPurchase = null;
+
+    function showResult(message, success) {
+
+        const output = document.getElementById("result");
+
+        output.textContent = message;
+        output.style.color = success ? "green" : "red";
+    }
+
+    async function purchase() {
+
+        const button =
+            document.getElementById("purchaseButton");
+
+        const data = {
+
+            name: document.getElementById("name")
+                .value.trim(),
+
+            identity: document.getElementById("identity")
+                .value.trim(),
+
+            area: document.getElementById("area").value,
+
+            quantity: Number(
+                document.getElementById("quantity").value
+            )
+        };
+
+        button.disabled = true;
+        button.textContent = "處理中...";
+
+        try {
+
+            const response = await fetch("/api/purchase", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+
+            const result = await response.json();
+
+            if (result.requireVerification) {
+
+                pendingPurchase = data;
+
+                document.getElementById("otp").value = "";
+
+                document.getElementById("verificationResult")
+                    .textContent = "";
+
+                document.getElementById("verificationModal")
+                    .style.display = "flex";
+
+                document.getElementById("otp").focus();
+
+            } else {
+
+                showResult(result.message, result.success);
+            }
+
+        } catch (error) {
+
+            showResult("伺服器連線失敗", false);
+
+        } finally {
+
+            button.disabled = pendingPurchase !== null;
+            button.textContent = "確認購票";
+        }
+    }
+
+    async function verifyPurchase() {
+
+        if (!pendingPurchase) {
+            return;
+        }
+
+        const code =
+            document.getElementById("otp").value.trim();
+
+        const output =
+            document.getElementById("verificationResult");
+
+        const button =
+            document.getElementById("verifyButton");
+
+        const cancel =
+            document.getElementById("cancelButton");
+
+        if (!/^\d{6}$/.test(code)) {
+
+            output.textContent = "請輸入六位數驗證碼";
+
+            return;
+        }
+
+        const data = {
+
+            ...pendingPurchase,
+            code: code
+        };
+
+        button.disabled = true;
+        cancel.disabled = true;
+
+        try {
+
+            const response = await fetch("/api/verify", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+
+            const result = await response.json();
+
+            if (result.success) {
+
+                closeModal();
+
+                showResult(
+                    "驗證成功！" + result.message,
+                    true
+                );
+
+            } else {
+
+                output.textContent = result.message;
+            }
+
+        } catch (error) {
+
+            output.textContent = "驗證服務連線失敗";
+
+        } finally {
+
+            button.disabled = false;
+            cancel.disabled = false;
+        }
+    }
+
+    function closeModal() {
+
+        pendingPurchase = null;
+
+        document.getElementById("verificationModal")
+            .style.display = "none";
+
+        document.getElementById("purchaseButton")
+            .disabled = false;
+
+        document.getElementById("otp").value = "";
+    }
+
+</script>
+
+</body>
+</html>
