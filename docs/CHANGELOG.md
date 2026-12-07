@@ -106,3 +106,10 @@
 ## V0.4-C
 - B hotfix b4e3daa accepted by user; build 193 modules / 2.70s; overview, first-person and canvas [1,1,true] screenshots. Console async message source unverified.
 - Add browser-local photo gallery by venue/zone/session, ended-session submission, raster re-encoding, consent, five-record storage cap, simulated approve/reject/delete. No actual official photos, upload server, verified ownership or role authorization. Local acceptance pending.
+
+## 2026-12-08 · V1.1 最終整合與 Release Candidate 準備
+- 確認分支 `feature/final-visual-polish`、HEAD `47c12bba6db2f32f4d9243b8a37804f17b37af83`、工作區初始乾淨；僅讀取 V0.9-B2 stash 清單，未操作 stash。
+- 檢查六入口／HashRouter、購票與釋票 FairTicket 呼叫及錯誤封閉、瀏覽器端訂單／會員／退票／票券／失物資料關係，以及 V1.0-D/D1 與 V0.9-C 既有驗收紀錄；不宣稱本輪重跑完整矩陣。
+- README 換為 STAGEY 專案說明；新增 V1.1 整合紀錄與部署指南；Master Plan、API Contract、Test Plan 更新實際狀態，不刪除舊開發紀錄。
+- Footer、FairTicket Dashboard 與 Simulator 增列課堂原型、模擬資料與合成樣本限制。未改模型、風險規則、OTP、交易資料結構／LocalStorage keys、Canvas、Shader、幾何或動畫。
+- V1.2 公開部署尚須存取控制、HTTPS、正式 API 設定及靜態檔案衝突驗證；本階段未部署。

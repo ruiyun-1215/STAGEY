@@ -23,3 +23,9 @@ V0.0-A 原始環境驗收；V0.0-B 基線、文件、前端架構及泳池封裝
 
 ## 變更治理
 每階段先確認範圍，獨立分支開發、測試、PR審查後合併；維持main穩定。保留LICENSE與來源；不任意更新套件或刪除需求；記錄限制、待辦及驗收。規格變更需經使用者確認，更新相應文件。
+
+## V1.1 最終整合與 Release Candidate（2026-12-08）
+- 本階段為課堂展示版整合、有限回歸及 V1.2 部署準備，不代表重新驗收所有舊測項或正式上線。
+- STAGEY 訂單、票券、會員及付款仍為瀏覽器端模擬；FairTicket AI 只提供付款前示範風險判定。Simulator／D1 合成測試不是實際交易或真實環境準確率。
+- 本機展示 RC 與公開部署就緒為不同狀態。V1.2 公開前需先處理 Dashboard、Simulator、購票測試 API 的授權／存取限制、HTTPS、正式 API base/CORS，並驗證不覆蓋 FairTicket 原始 `static/index.html` 的靜態資源整合方案。
+- 詳見 [V1.1 最終整合紀錄](final-integration-v1.1.md) 與 [部署指南](DEPLOYMENT_GUIDE.md)。V1.2 尚未開始。

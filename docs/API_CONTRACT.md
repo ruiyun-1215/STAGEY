@@ -36,3 +36,21 @@ Taipei Arena only, procedural illustrative geometry, zone and lateral sample pos
 
 ## V0.4-C local photo prototype
 Local key stagey-seat-photos-v1; photo ID, venue/session/zone, raster JPEG data, note, pending/approved/rejected. Ended session only; 5 MB input, JPEG re-encode at max 1200px, five records maximum. No backend upload, official photo claims, actual authentication, or cross-user moderation; future API must enforce ownership, access and privacy checks.
+
+## V1.1 實際整合狀態（以程式碼為準）
+
+本文件前段的 Supabase、訂單及座位照片端點多為未實作草案；不可視為現有 API。活動／場館／票務 fixtures、會員切換、訂單、模擬付款、票券、退票、釋票及失物認領主要由瀏覽器端服務與既有 LocalStorage 管理，並非後端資料庫或伺服器權威交易。
+
+已存在的 FairTicket 整合端點（Spring Boot 預設 `127.0.0.1:8082`）：
+
+| Method / path | 用途 | 注意事項 |
+|---|---|---|
+| `POST /api/integration/preflight` | STAGEY 一般購票及官方釋票付款前風險檢查 | `purchaseType` 為 `GENERAL` 或 `OFFICIAL_RELEASE`；不建立 STAGEY 訂單或付款。 |
+| `POST /api/integration/verify` | 綁定 challenge、身分示範值及選票 fingerprint 的 OTP 驗證 | 成功只表示可繼續 STAGEY 模擬流程，不代表交易成功。 |
+| `GET /api/stats` | FairTicket Dashboard 統計 | 包含付款前風險、舊購票、OTP 及 Simulator 分類統計。 |
+| `POST /api/simulate` | 原 FairTicket Simulator 合成測試 | 非實際購票交易；公開環境須限制存取。 |
+| `POST /api/purchase`、`POST /api/verify` | 保留的原 FairTicket 範例流程 | 與 STAGEY 的 `/api/integration/*` adapter 不同；公開環境不得未經授權直接暴露。 |
+
+D1 `/local-repro-demo` 及其 `/local-repro-demo/api/*` 只在 Spring `local-repro-demo` profile 啟用，僅供本機合成樣本／OTP 重現，不屬一般或公開 API。
+
+前端 `antiScalpingService` 使用建置時 `VITE_FAIRTICKET_API_BASE_URL`；空值代表同源 `/api`。Vite dev server 可用 `FAIRTICKET_API_TARGET` 代理 `/api`，Preview／靜態主機不會自動套用 dev proxy。後端 CORS 屬性為 `fairticket.cors.allowed-origins`，目前僅設定本機來源；CORS 不提供認證或授權。詳見 [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)。

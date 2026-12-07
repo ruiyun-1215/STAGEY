@@ -65,6 +65,6 @@ export function App() {
         </Suspense>
       </main>
     </div>
-    <footer>STAGEY · 系統分析與設計課堂 DEMO · 非拓元官方服務</footer>
+    <footer>STAGEY · 課堂展示原型，非拓元官方服務 · 活動、會員、票券、訂單與付款皆為模擬資料；FairTicket AI 僅提供示範風險判定，不代表正式商用防黃牛安全能力。</footer>
   </div>;
 }
