@@ -34,10 +34,10 @@ export function App() {
   return <div className="stagey-app" data-theme={theme} data-home={pathname === "/"}>
     <header className="stagey-header">
       <Link className="brand" to="/">STAGEY.</Link>
-      <nav aria-label="主要導覽">
+      <nav className="stagey-primary-nav" aria-label="主要導覽">
         {pages.map(page => <NavLink key={page.path} to={page.path} end={page.path !== '/concerts'}>{page.label}</NavLink>)}
       </nav>
-      <label>示範會員 <select aria-label="全站示範會員" value={member} onChange={e=>setDemoMember(e.target.value)}><option value="DEMO-A">會員 A</option><option value="DEMO-B">會員 B</option></select></label>
+      <label className="member-picker"><span>示範會員</span><select aria-label="全站示範會員" value={member} onChange={e=>setDemoMember(e.target.value)}><option value="DEMO-A">會員 A</option><option value="DEMO-B">會員 B</option></select></label>
       <button className="theme-toggle" type="button" aria-pressed={theme === 'night'} onClick={() => setTheme(current => current === 'day' ? 'night' : 'day')}>
         {theme === 'day' ? '夜間介面' : '日間介面'}
       </button>
