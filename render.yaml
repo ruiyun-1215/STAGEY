@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: stagey-demo
+    runtime: docker
+    plan: free
+    branch: feature/final-visual-polish
+    rootDir: .
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: STAGEY_DEMO_AUTH_USERNAME
+        sync: false
+      - key: STAGEY_DEMO_AUTH_PASSWORD
+        sync: false

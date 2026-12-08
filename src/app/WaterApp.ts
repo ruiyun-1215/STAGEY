@@ -189,6 +189,7 @@ export class WaterApp {
         }
       },
       onPausedChange: (paused) => {
+        this.performanceDiagnostics?.resetFrameBaseline();
         if (paused) {
           this.draw();
           if (this.nightMix !== this.themeTarget) this.startAnimation();
@@ -408,7 +409,8 @@ export class WaterApp {
     } finally {
       this.performanceDiagnostics?.endFrame(measured);
     }
-    this.startAnimation();
+    if (this.canAnimate()) this.startAnimation();
+    else this.performanceDiagnostics?.resetFrameBaseline();
   };
 
   /**
@@ -551,6 +553,7 @@ export class WaterApp {
   }
 
   private stopAnimation() {
+    this.performanceDiagnostics?.resetFrameBaseline();
     if (this.frame === null) return;
     cancelAnimationFrame(this.frame);
     this.frame = null;

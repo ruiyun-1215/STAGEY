@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@Profile("local-repro-demo")
+@Profile("local-repro-demo & !render-demo")
 public class LocalReproDemoController {
 
     private static final String OTP_IDENTITY = "D1-LOCAL-REPRO";

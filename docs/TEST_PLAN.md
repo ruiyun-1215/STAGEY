@@ -132,3 +132,16 @@
 
 ## V0.4-C pending
 - [ ] DAYBREAK SES007 A/B/C upload own nonpersonal raster test image, consent required; future session blocked, invalid format/oversize rejected; pending not public, approve appears in matching gallery, reject remains hidden, delete removes, reload persists; venue/zone/session filter isolation; storage cap and storage failure handled; day/night, mobile, build/dev/preview/audit and pool/3D/booking regression.
+
+## V1.1 最終整合（2026-12-08，有限驗收）
+
+- [x] 程式碼檢查六個首頁入口、`toyEntries`/Sidebar 與 HashRouter 路由對應。
+- [x] 程式碼檢查一般購票及官方釋票共用 FairTicket preflight／OTP adapter；後端為預設模式；錯誤不放行；LOW／MEDIUM／HIGH／身分拒絕處理及風險通過與建單／付款的區隔。
+- [x] 程式碼檢查瀏覽器端訂單、會員、票券、退票、釋票與失物資料連動；不寫入或清除瀏覽器資料。
+- [x] 程式碼檢查同一 persistent PoolScene 架構、原始 `pool.html`、D1 profile 隔離與 FairTicket 來源說明；未修改 Canvas／Shader／幾何／動畫。
+- [x] 參照 V1.0-D/D1 與 V0.9-C 先前紀錄；本輪未將先前證據冒稱為新測。
+- [x] 本輪 `npm.cmd run build`、`git diff --check` 通過；隔離 Preview 瀏覽器有限驗證 Header／Sidebar、Hash 深層路由重新整理、主題及同一 Canvas 路由間 identity；未建立交易。首頁 moving toy pointer 與精確 375px viewport 尚待人工驗收，詳 `docs/final-integration-v1.1.md`。
+- [x] Preview 只在本輪的 `127.0.0.1:4174` 啟動後停止；原有 8082 未停止。stash 清單前後保持原項目，未操作。
+- [ ] 公開 HTTPS、正式 API URL/CORS、靜態檔案掛載、Dashboard／Simulator/API 存取控制及公開部署均未驗收；列為 V1.2 上線前置，不屬本輪通過項。
+
+不重跑 V1.0-C/D/D1 全矩陣、不建立完整活動或會員矩陣、不清除 LocalStorage、不進行 GPU/FPS/DPR 測試。任何風險檢查通過都不等於付款成功；課堂 prototype、合成樣本及模擬交易限制請依 README 與 final integration record 說明。

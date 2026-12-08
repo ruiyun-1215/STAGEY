@@ -5,6 +5,10 @@ export interface PoolPerformanceSnapshot {
   fps: number | null;
   averageFrameTimeMs: number | null;
   p95FrameTimeMs: number | null;
+  frameSampleCount: number;
+  maximumFrameTimeMs: number | null;
+  framesOver50ms: number;
+  measuredDurationMs: number;
   renderCalls: number;
   renderTriangles: number;
   geometries: number;
@@ -59,8 +63,13 @@ export class PoolPerformanceDiagnostics {
 
   enable() {
     this.enabled = true;
+    this.measuring = false;
     this.frameIntervals.length = 0;
-    this.lastFrameTime = null;
+    this.resetFrameBaseline();
+    this.lastRenderCalls = 0;
+    this.lastRenderTriangles = 0;
+    this.lastGeometries = 0;
+    this.lastTextures = 0;
     this.renderer.info.autoReset = false;
     this.renderer.info.reset();
   }
@@ -68,8 +77,13 @@ export class PoolPerformanceDiagnostics {
   disable() {
     this.enabled = false;
     this.measuring = false;
+    this.resetFrameBaseline();
     this.renderer.info.autoReset = true;
     this.renderer.info.reset();
+  }
+
+  resetFrameBaseline() {
+    this.lastFrameTime = null;
   }
 
   beginFrame(time: number, animationFrame: boolean) {
@@ -77,8 +91,11 @@ export class PoolPerformanceDiagnostics {
     this.measuring = true;
     if (animationFrame) {
       if (this.lastFrameTime !== null) {
-        this.frameIntervals.push(time - this.lastFrameTime);
-        if (this.frameIntervals.length > 300) this.frameIntervals.shift();
+        const interval = time - this.lastFrameTime;
+        if (Number.isFinite(interval) && interval > 0) {
+          this.frameIntervals.push(interval);
+          if (this.frameIntervals.length > 300) this.frameIntervals.shift();
+        }
       }
       this.lastFrameTime = time;
     }
@@ -104,6 +121,8 @@ export class PoolPerformanceDiagnostics {
     const p95 = intervals.length
       ? intervals[Math.ceil(intervals.length * 0.95) - 1]
       : null;
+    const maximum = intervals.length ? intervals[intervals.length - 1] : null;
+    const measuredDuration = intervals.reduce((sum, interval) => sum + interval, 0);
     const bounds = this.canvas.getBoundingClientRect();
     const lifecycle = this.getLifecycleState();
 
@@ -112,6 +131,10 @@ export class PoolPerformanceDiagnostics {
       fps: average && average > 0 ? 1000 / average : null,
       averageFrameTimeMs: average,
       p95FrameTimeMs: p95,
+      frameSampleCount: intervals.length,
+      maximumFrameTimeMs: maximum,
+      framesOver50ms: intervals.filter((interval) => interval > 50).length,
+      measuredDurationMs: measuredDuration,
       renderCalls: this.lastRenderCalls,
       renderTriangles: this.lastRenderTriangles,
       geometries: this.lastGeometries,
